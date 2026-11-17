@@ -227,7 +227,8 @@
                       "docs/stablecoins/for-all-products/webhooks-authentication",
                       "docs/stablecoins/for-all-products/transaction-statuses",
                       "docs/stablecoins/for-all-products/service-provider-setup",
-                      "docs/stablecoins/for-all-products/provider-specific-behavior"
+                      "docs/stablecoins/for-all-products/provider-specific-behavior",
+                      "docs/stablecoins/for-all-products/moneygram-cash-out-signing"
                     ]
                   },
                   "docs/stablecoins/ramp-swap-flow",
@@ -662,7 +663,8 @@
                       "docs/stablecoins/for-all-products/webhooks-authentication",
                       "docs/stablecoins/for-all-products/transaction-statuses",
                       "docs/stablecoins/for-all-products/service-provider-setup",
-                      "docs/stablecoins/for-all-products/provider-specific-behavior"
+                      "docs/stablecoins/for-all-products/provider-specific-behavior",
+                      "docs/stablecoins/for-all-products/moneygram-cash-out-signing"
                     ]
                   },
                   "docs/stablecoins/ramp-swap-flow",
@@ -1088,7 +1090,8 @@
                       "docs/stablecoins/for-all-products/webhooks-authentication",
                       "docs/stablecoins/for-all-products/transaction-statuses",
                       "docs/stablecoins/for-all-products/service-provider-setup",
-                      "docs/stablecoins/for-all-products/provider-specific-behavior"
+                      "docs/stablecoins/for-all-products/provider-specific-behavior",
+                      "docs/stablecoins/for-all-products/moneygram-cash-out-signing"
                     ]
                   },
                   "docs/stablecoins/ramp-swap-flow",
