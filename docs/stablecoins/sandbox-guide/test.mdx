@@ -97,3 +97,36 @@ Use this Mastercard. Mercuryo's sandbox declines its Visa test card `4444 4444 4
 | Card Type  | Card Number         | Expiration      | CVV |
 | :--------- | :------------------ | :-------------- | --- |
 | Mastercard | 5555 4444 3333 1111 | Any future date | 123 |
+
+## MoneyGram
+
+MoneyGram's sandbox uses USDC on Solana devnet. MoneyGram doesn't appear in quote results, so set `serviceProvider` to `MONEYGRAM` when you create the session. See [Provider Specific Behavior](/docs/stablecoins/for-all-products/provider-specific-behavior#moneygram).
+
+* In MoneyGram's identity check, don't use an email address with a plus sign (`name+test@example.com`) or a sequential ID number such as `123456789`. MoneyGram rejects both.
+* After a failed identity check, start again with a new wallet address. MoneyGram doesn't let the same wallet continue.
+
+### Cash-in
+
+Pick one of MoneyGram's test locations. The location picker lists them first, and other stores fail.
+
+| Country        | Location                                | Address                                                |
+| :------------- | :-------------------------------------- | :----------------------------------------------------- |
+| USA            | CUB FOODS NEW BRIGHTON                  | 2600 RICE CREEK RD, NEW BRIGHTON, MN 55112-5344        |
+| Canada         | SPOT PLUS - CANADA POST                 | 407 LAURIER AVE W, OTTAWA, ON K1R 7Y7                  |
+| United Kingdom | BM GLOBALX LIMITED - #UK161             | 48 Elm Row, EDINBURGH, EH7 4AH                         |
+| Ireland        | WIRED - CASH AND DEBIT                  | 15 AUNGIER STREET, RATHMINES WEST, DUBLIN D02 DD73     |
+| Hungary        | CORNER TRADE KFT.                       | DOBO KORUT 8, KECSKEMET 6000                           |
+| Poland         | LITTLE INDIA SHOP - SKLEP LITTLE INDIA  | Al. Jerozlimskie 89 lok. 152 B C D, WARSZAWA 02-001    |
+| Argentina      | LATIN EXPRESS FINANCIAL SERVICES ARGENTI | AVENIDA CORDOBA 947, RETIRO, BUENOS AIRES 1054         |
+| Argentina      | SAAVEDRA COBRO EXPRESS - #LEAR1-1476    | GENERAL MARIANO ACHA 4092, BUENOS AIRES 1430           |
+
+MoneyGram shows a confirmation code, but you can't pay cash in sandbox, so the cash-in stays `PENDING`.
+
+### Cash-out
+
+Embed the widget and handle the signing request, as described in [MoneyGram cash-out signing](/docs/stablecoins/for-all-products/moneygram-cash-out-signing).
+
+* Fund the sell session's wallet with devnet USDC (mint `4zMMC9srt5Ri5X14GAgXhaHii3GnPAEERYPJgZJDncDU`) from [Circle's faucet](https://faucet.circle.com/), and with devnet SOL for fees from [Solana's faucet](https://faucet.solana.com/).
+* Send the transfer on devnet. The signing request's `requiredNetwork` is `testnet`.
+
+MoneyGram issues a reference number, but it can't be picked up in sandbox, so the cash-out doesn't reach `SETTLED`.
