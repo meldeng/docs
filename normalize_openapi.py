@@ -2,6 +2,7 @@
 """Normalize Meld OpenAPI files for Mintlify versioned reference."""
 
 import argparse
+import copy
 from html import unescape
 from html.parser import HTMLParser
 import json
@@ -97,6 +98,256 @@ def mark_service_providers_deprecated(payload: dict) -> int:
             if not operation.get("deprecated"):
                 operation["deprecated"] = True
                 updated += 1
+    return updated
+
+
+# The offramp endpoint has one handler for every Meld-Version, but the backend export types
+# `fiatPayoutMethod.details` as an open map, and its examples still use retired payout types.
+# From this version on, publish the beneficiary keys partners send, the typed bank identifier
+# and one example per corridor. Older versions keep what they show today.
+OFFRAMP_DETAILS_FIRST_VERSION = "20260203"
+OFFRAMP_PATH = "/crypto/order/headless/offramp"
+
+PAYOUT_REQUIREMENTS_LOOKUP = (
+    "Call `GET /network-partner/supported/payment-methods/requirements` for the keys a country and "
+    "payment method need. Without a `serviceProvider` it returns every provider's requirements; "
+    "filter by `serviceProvider` for one provider's."
+)
+
+BANK_IDENTIFIER_SCHEMA = {
+    "type": "object",
+    "description": (
+        "Names the beneficiary's bank. Look the bank up in `GET /network-partner/banks` and send one "
+        "of its identifiers.\n\n"
+        "An unknown `type`, a blank `value`, or an identifier that names no bank the provider can pay "
+        "out to returns `BANK_NOT_RESOLVED`, and no order is created. So does a payment method that "
+        "needs a bank when `bankIdentifier` is missing, or a country the provider has no bank list for."
+    ),
+    "required": ["type", "value"],
+    "properties": {
+        "type": {
+            "type": "string",
+            "description": (
+                "Which identifier `value` holds:\n\n"
+                "- `BANK_DIRECTORY_CODE`: the bank's Meld `code`, such as `BANCOLOMBIA`.\n"
+                "- `NATIONAL_BANK_CODE`: the bank's `nationalCode`, its code in the country's clearing "
+                "scheme, such as Colombia's ACH code or the first three digits of a Peruvian CCI. "
+                "Leading zeros are ignored.\n"
+                "- `SWIFT_BIC`: the bank's `swiftBic`, 8 or 11 characters, for a bank in the order's "
+                "country.\n\n"
+                "A bank with no `nationalCode` or `swiftBic` can be named only by its `code`."
+            ),
+            "enum": ["BANK_DIRECTORY_CODE", "NATIONAL_BANK_CODE", "SWIFT_BIC"],
+            "example": "BANK_DIRECTORY_CODE",
+        },
+        "value": {
+            "type": "string",
+            "description": "The identifier, as `GET /network-partner/banks` lists it.",
+            "example": "BANCOLOMBIA",
+        },
+    },
+}
+
+OFFRAMP_DETAILS_SCHEMA = {
+    "type": "object",
+    "description": (
+        "Payout fields. The keys a payout needs depend on the country, the payment method and the "
+        f"provider. {PAYOUT_REQUIREMENTS_LOOKUP} Send each published `key` that is not `derived`; "
+        "Meld fills the derived ones. Required keys are checked before any provider call: a missing "
+        "or invalid one returns `BENEFICIARY_DETAILS_INVALID`.\n\n"
+        "The properties below are the keys bank payouts use most. Any other published key is "
+        "accepted too.\n\n"
+        "- Name the bank with `bankIdentifier`. Never send `bankCode`: it is the provider's code, "
+        "which Meld fills from the identifier. Sending it, alone or with `bankIdentifier`, returns "
+        "`BENEFICIARY_DETAILS_INVALID`.\n"
+        "- A nested field is published with a dotted key (`beneficiaryAddress.city`) and sent as a "
+        "nested object. Sent under the dotted key itself, it returns `BENEFICIARY_DETAILS_INVALID`."
+    ),
+    "properties": {
+        "bankIdentifier": {
+            # Mintlify shows the property's description, not the referenced schema's.
+            "description": BANK_IDENTIFIER_SCHEMA["description"],
+            "allOf": [{"$ref": "#/components/schemas/BankIdentifier"}],
+        },
+        "accountNumber": {
+            "type": "string",
+            "description": "The bank account number, without spaces or dashes.",
+            "example": "1234567890",
+        },
+        "bankAccountType": {
+            "type": "string",
+            "description": (
+                "Whether the bank account is a checking or a savings account, such as `CHECKING` or "
+                "`SAVINGS`. The requirements endpoint's `allowedValues` lists the types the country "
+                "accepts."
+            ),
+            "example": "SAVINGS",
+        },
+        "documentType": {
+            "type": "string",
+            "description": (
+                "The kind of identity document `documentId` comes from. Send Meld's value, such as "
+                "`NATIONAL_ID`, `TAX_ID`, `PASSPORT` or `FOREIGN_RESIDENT_ID`, not the country's own "
+                "code: Meld translates it for the provider. The requirements endpoint's "
+                "`allowedValues` lists the types accepted for the country and holder type."
+            ),
+            "example": "NATIONAL_ID",
+        },
+        "documentId": {
+            "type": "string",
+            "description": "The number on the identity document that `documentType` names.",
+            "example": "1020304050",
+        },
+        "taxId": {
+            "type": "string",
+            "description": "Tax identification number, such as Colombia's NIT or Peru's RUC.",
+        },
+        "iban": {
+            "type": "string",
+            "description": "International Bank Account Number, without spaces.",
+        },
+        "phoneNumber": {
+            "type": "string",
+            "description": (
+                "Phone number in E.164 format: a plus sign, the country code and the number, with no "
+                "spaces."
+            ),
+            "example": "+573001234567",
+        },
+        "beneficiaryAddress": {
+            "type": "object",
+            "description": "The beneficiary's address.",
+            "properties": {
+                "streetLineOne": {"type": "string", "description": "First line of the street address."},
+                "streetLineTwo": {
+                    "type": "string",
+                    "description": "Second line of the street address, such as an apartment or suite.",
+                },
+                "city": {"type": "string", "description": "City or town."},
+                "state": {"type": "string", "description": "State, province or region."},
+                "postalCode": {"type": "string", "description": "Postal or ZIP code."},
+                "country": {
+                    "type": "string",
+                    "description": "Two-letter ISO 3166-1 country code, such as CO.",
+                },
+            },
+        },
+    },
+    "additionalProperties": True,
+    "example": {
+        "bankIdentifier": {"type": "BANK_DIRECTORY_CODE", "value": "BANCOLOMBIA"},
+        "accountNumber": "1234567890",
+        "bankAccountType": "SAVINGS",
+        "documentType": "NATIONAL_ID",
+        "documentId": "1020304050",
+        "beneficiaryAddress": {"streetLineOne": "Calle 10 # 5-20"},
+    },
+}
+
+OFFRAMP_FIAT_PAYOUT_METHOD_DESCRIPTION = (
+    "Payout destination: the payout rail (`type`), the account holder (`owner`) and the payout "
+    "fields (`details`). The keys inside `details` depend on the corridor. "
+    + PAYOUT_REQUIREMENTS_LOOKUP
+)
+
+
+def _offramp_example(country: str, currency: str, owner: str, details: dict) -> dict:
+    return {
+        "customerId": "WQ4Cp7mWmkQpjQjxxxxxx",
+        "destinationCurrencyCode": currency,
+        "countryCode": country,
+        "serviceProvider": "DLOCAL",
+        "sourceAmount": 100,
+        "sourceCurrencyCode": "USDC",
+        "fiatPayoutMethod": {"type": "PAYOUT_TO_BANK", "owner": owner, "details": details},
+    }
+
+
+OFFRAMP_CORRIDOR_EXAMPLES = {
+    "colombiaOfframp": {
+        "summary": "dLocal Colombia, bank named by its Meld code",
+        "description": "colombiaOfframp",
+        "value": _offramp_example(
+            "CO",
+            "COP",
+            "Juan Perez",
+            {
+                "bankIdentifier": {"type": "BANK_DIRECTORY_CODE", "value": "BANCOLOMBIA"},
+                "accountNumber": "1234567890",
+                "bankAccountType": "SAVINGS",
+                "documentType": "NATIONAL_ID",
+                "documentId": "1020304050",
+                "beneficiaryAddress": {"streetLineOne": "Calle 10 # 5-20"},
+            },
+        ),
+    },
+    "peruOfframp": {
+        "summary": "dLocal Peru, bank named by its national (CCI) code",
+        "description": "peruOfframp",
+        "value": _offramp_example(
+            "PE",
+            "PEN",
+            "Maria Quispe",
+            {
+                "bankIdentifier": {"type": "NATIONAL_BANK_CODE", "value": "002"},
+                "accountNumber": "00219300123456789013",
+                "bankAccountType": "SAVINGS",
+                "documentType": "NATIONAL_ID",
+                "documentId": "45678901",
+            },
+        ),
+    },
+    "dominicanRepublicOfframp": {
+        "summary": "dLocal Dominican Republic, bank named by its SWIFT BIC",
+        "description": "dominicanRepublicOfframp",
+        "value": _offramp_example(
+            "DO",
+            "DOP",
+            "Ana Martinez",
+            {
+                "bankIdentifier": {"type": "SWIFT_BIC", "value": "BPDODOSX"},
+                "accountNumber": "12345678901",
+                "bankAccountType": "SAVINGS",
+                "documentType": "NATIONAL_ID",
+                "documentId": "00112345673",
+            },
+        ),
+    },
+}
+
+
+def _set(container: dict, key: str, value) -> int:
+    if container.get(key) == value:
+        return 0
+    # Later passes edit the payload in place: never hand them the module constants.
+    container[key] = copy.deepcopy(value)
+    return 1
+
+
+def apply_offramp_details_schema(payload: dict) -> int:
+    """Publish the beneficiary `details` keys, the typed bank identifier and the corridor examples.
+
+    Overrides what the export emits for these parts of the offramp request. Delete a piece once the
+    export carries it, so the backend stays authoritative.
+    """
+    schemas = payload.get("components", {}).get("schemas", {})
+    fiat_payout_method = schemas.get("FiatPayoutMethod")
+    request = schemas.get("HeadlessOrderOfframpRequest")
+    if not isinstance(fiat_payout_method, dict) or not isinstance(request, dict):
+        return 0
+
+    updated = _set(schemas, "BankIdentifier", BANK_IDENTIFIER_SCHEMA)
+    updated += _set(fiat_payout_method.setdefault("properties", {}), "details", OFFRAMP_DETAILS_SCHEMA)
+    payout_property = request.get("properties", {}).get("fiatPayoutMethod")
+    if isinstance(payout_property, dict):
+        updated += _set(payout_property, "description", OFFRAMP_FIAT_PAYOUT_METHOD_DESCRIPTION)
+
+    operation = payload.get("paths", {}).get(OFFRAMP_PATH, {}).get("post")
+    content = (operation or {}).get("requestBody", {}).get("content", {}).get("application/json")
+    if isinstance(content, dict):
+        examples = content.setdefault("examples", {})
+        for name, example in OFFRAMP_CORRIDOR_EXAMPLES.items():
+            updated += _set(examples, name, example)
     return updated
 
 
@@ -581,6 +832,8 @@ def normalize_spec(spec_path: Path, is_latest: bool = True) -> int:
     if version_key:
         updated += sync_openapi_info_version(payload, version_display(version_key))
         updated += inject_meld_version_header(payload, version_display(version_key))
+    if service == "crypto" and version_key and version_key >= OFFRAMP_DETAILS_FIRST_VERSION:
+        updated += apply_offramp_details_schema(payload)
     updated += normalize_descriptions(payload)
     updated += sanitize_component_schemas(payload)
     updated += inject_required_only_request_examples(payload)
