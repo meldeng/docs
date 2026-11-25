@@ -117,8 +117,9 @@ PAYOUT_REQUIREMENTS_LOOKUP = (
 BANK_IDENTIFIER_SCHEMA = {
     "type": "object",
     "description": (
-        "Names the beneficiary's bank. Look the bank up in `GET /network-partner/banks` and send one "
-        "of its identifiers.\n\n"
+        "Names the beneficiary's bank. `GET /network-partner/banks?countryCode=CO` lists the banks you "
+        "can name in a country, each with its Meld `code` and, where the bank has them, its "
+        "`nationalCode` and `swiftBic`. Send one of them.\n\n"
         "An unknown `type`, a blank `value`, or an identifier that names no bank the provider can pay "
         "out to returns `BANK_NOT_RESOLVED`, and no order is created. So does a payment method that "
         "needs a bank when `bankIdentifier` is missing, or a country the provider has no bank list for."
@@ -142,7 +143,7 @@ BANK_IDENTIFIER_SCHEMA = {
         },
         "value": {
             "type": "string",
-            "description": "The identifier, as `GET /network-partner/banks` lists it.",
+            "description": "The bank's `code`, `nationalCode` or `swiftBic`, matching `type`.",
             "example": "BANCOLOMBIA",
         },
     },
@@ -155,11 +156,14 @@ OFFRAMP_DETAILS_SCHEMA = {
         f"provider. {PAYOUT_REQUIREMENTS_LOOKUP} Send each published `key` that is not `derived`; "
         "Meld fills the derived ones. Required keys are checked before any provider call: a missing "
         "or invalid one returns `BENEFICIARY_DETAILS_INVALID`.\n\n"
+        "When Meld holds a value for a key on your account, the requirements mark that key "
+        "`derived`, and sending it returns `BENEFICIARY_DETAILS_INVALID`. Contact Meld support to "
+        "change the value.\n\n"
         "The properties below are the keys bank payouts use most. Any other published key is "
         "accepted too.\n\n"
-        "- Name the bank with `bankIdentifier`. Never send `bankCode`: it is the provider's code, "
-        "which Meld fills from the identifier. Sending it, alone or with `bankIdentifier`, returns "
-        "`BENEFICIARY_DETAILS_INVALID`.\n"
+        "- When the requirements list `bankIdentifier`, name the bank with it. Never send "
+        "`bankCode`: it is the provider's code, which Meld fills from the identifier. Sending it, "
+        "alone or with `bankIdentifier`, returns `BENEFICIARY_DETAILS_INVALID`.\n"
         "- A nested field is published with a dotted key (`beneficiaryAddress.city`) and sent as a "
         "nested object. Sent under the dotted key itself, it returns `BENEFICIARY_DETAILS_INVALID`."
     ),
@@ -197,6 +201,15 @@ OFFRAMP_DETAILS_SCHEMA = {
             "type": "string",
             "description": "The number on the identity document that `documentType` names.",
             "example": "1020304050",
+        },
+        "purpose": {
+            "type": "string",
+            "description": (
+                "Why the payment is being sent, such as `FAMILY_SUPPORT`, `EDUCATION` or `GOODS`. The "
+                "requirements endpoint's `allowedValues` lists the values the corridor accepts. Send it "
+                "when the requirements list it and don't mark it `derived`."
+            ),
+            "example": "FAMILY_SUPPORT",
         },
         "taxId": {
             "type": "string",
@@ -240,6 +253,7 @@ OFFRAMP_DETAILS_SCHEMA = {
         "bankAccountType": "SAVINGS",
         "documentType": "NATIONAL_ID",
         "documentId": "1020304050",
+        "purpose": "FAMILY_SUPPORT",
         "beneficiaryAddress": {"streetLineOne": "Calle 10 # 5-20"},
     },
 }
@@ -252,14 +266,19 @@ OFFRAMP_FIAT_PAYOUT_METHOD_DESCRIPTION = (
 
 
 def _offramp_example(country: str, currency: str, owner: str, details: dict) -> dict:
+    # dLocal sells PYUSD only; every corridor example also sends the payout purpose it requires.
     return {
         "customerId": "WQ4Cp7mWmkQpjQjxxxxxx",
         "destinationCurrencyCode": currency,
         "countryCode": country,
         "serviceProvider": "DLOCAL",
         "sourceAmount": 100,
-        "sourceCurrencyCode": "USDC",
-        "fiatPayoutMethod": {"type": "PAYOUT_TO_BANK", "owner": owner, "details": details},
+        "sourceCurrencyCode": "PYUSD_SOLANA",
+        "fiatPayoutMethod": {
+            "type": "PAYOUT_TO_BANK",
+            "owner": owner,
+            "details": {**details, "purpose": "FAMILY_SUPPORT"},
+        },
     }
 
 
@@ -324,30 +343,76 @@ def _set(container: dict, key: str, value) -> int:
     return 1
 
 
-def apply_offramp_details_schema(payload: dict) -> int:
+def apply_offramp_details_schema(payload: dict, spec_name: str) -> int:
     """Publish the beneficiary `details` keys, the typed bank identifier and the corridor examples.
 
     Overrides what the export emits for these parts of the offramp request. Delete a piece once the
-    export carries it, so the backend stays authoritative.
+    export carries it, so the backend stays authoritative. Warns, rather than failing the sync, when
+    the export no longer has a piece this override targets.
     """
     schemas = payload.get("components", {}).get("schemas", {})
     fiat_payout_method = schemas.get("FiatPayoutMethod")
     request = schemas.get("HeadlessOrderOfframpRequest")
-    if not isinstance(fiat_payout_method, dict) or not isinstance(request, dict):
-        return 0
-
-    updated = _set(schemas, "BankIdentifier", BANK_IDENTIFIER_SCHEMA)
-    updated += _set(fiat_payout_method.setdefault("properties", {}), "details", OFFRAMP_DETAILS_SCHEMA)
-    payout_property = request.get("properties", {}).get("fiatPayoutMethod")
-    if isinstance(payout_property, dict):
-        updated += _set(payout_property, "description", OFFRAMP_FIAT_PAYOUT_METHOD_DESCRIPTION)
-
     operation = payload.get("paths", {}).get(OFFRAMP_PATH, {}).get("post")
     content = (operation or {}).get("requestBody", {}).get("content", {}).get("application/json")
+    payout_property = (request or {}).get("properties", {}).get("fiatPayoutMethod")
+
+    missing = [
+        name
+        for name, found in (
+            ("schema FiatPayoutMethod", fiat_payout_method),
+            ("schema HeadlessOrderOfframpRequest", request),
+            ("property HeadlessOrderOfframpRequest.fiatPayoutMethod", payout_property),
+            (f"request body of POST {OFFRAMP_PATH}", content),
+        )
+        if not isinstance(found, dict)
+    ]
+    for name in missing:
+        print(f"  WARNING {spec_name}: offramp details override skipped {name}: not in the export")
+
+    updated = 0
+    if isinstance(fiat_payout_method, dict):
+        updated += _set(schemas, "BankIdentifier", BANK_IDENTIFIER_SCHEMA)
+        updated += _set(fiat_payout_method.setdefault("properties", {}), "details", OFFRAMP_DETAILS_SCHEMA)
+    if isinstance(payout_property, dict):
+        updated += _set(payout_property, "description", OFFRAMP_FIAT_PAYOUT_METHOD_DESCRIPTION)
     if isinstance(content, dict):
         examples = content.setdefault("examples", {})
         for name, example in OFFRAMP_CORRIDOR_EXAMPLES.items():
             updated += _set(examples, name, example)
+    return updated
+
+
+# Wording the export still carries that the details schema above contradicts. Each pair is a no-op
+# once the export stops emitting the old text.
+CRYPTO_DESCRIPTION_REWRITES = (
+    (
+        "`GET /supported/payment-methods/requirements`",
+        "`GET /network-partner/supported/payment-methods/requirements`",
+    ),
+    (
+        "Nested fields are nested objects (Network Partner `parentKey`).",
+        "A field published with a dotted key (`beneficiaryAddress.city`) is a nested object.",
+    ),
+)
+
+
+def rewrite_descriptions(node, rewrites) -> int:
+    updated = 0
+    if isinstance(node, dict):
+        for key, value in node.items():
+            if key == "description" and isinstance(value, str):
+                rewritten = value
+                for old, new in rewrites:
+                    rewritten = rewritten.replace(old, new)
+                if rewritten != value:
+                    node[key] = rewritten
+                    updated += 1
+            else:
+                updated += rewrite_descriptions(value, rewrites)
+    elif isinstance(node, list):
+        for value in node:
+            updated += rewrite_descriptions(value, rewrites)
     return updated
 
 
@@ -833,7 +898,8 @@ def normalize_spec(spec_path: Path, is_latest: bool = True) -> int:
         updated += sync_openapi_info_version(payload, version_display(version_key))
         updated += inject_meld_version_header(payload, version_display(version_key))
     if service == "crypto" and version_key and version_key >= OFFRAMP_DETAILS_FIRST_VERSION:
-        updated += apply_offramp_details_schema(payload)
+        updated += apply_offramp_details_schema(payload, spec_path.name)
+        updated += rewrite_descriptions(payload, CRYPTO_DESCRIPTION_REWRITES)
     updated += normalize_descriptions(payload)
     updated += sanitize_component_schemas(payload)
     updated += inject_required_only_request_examples(payload)

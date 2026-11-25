@@ -1994,7 +1994,7 @@
                     "countryCode": "CO",
                     "serviceProvider": "DLOCAL",
                     "sourceAmount": 100,
-                    "sourceCurrencyCode": "USDC",
+                    "sourceCurrencyCode": "PYUSD_SOLANA",
                     "fiatPayoutMethod": {
                       "type": "PAYOUT_TO_BANK",
                       "owner": "Juan Perez",
@@ -2009,7 +2009,8 @@
                         "documentId": "1020304050",
                         "beneficiaryAddress": {
                           "streetLineOne": "Calle 10 # 5-20"
-                        }
+                        },
+                        "purpose": "FAMILY_SUPPORT"
                       }
                     }
                   }
@@ -2023,7 +2024,7 @@
                     "countryCode": "PE",
                     "serviceProvider": "DLOCAL",
                     "sourceAmount": 100,
-                    "sourceCurrencyCode": "USDC",
+                    "sourceCurrencyCode": "PYUSD_SOLANA",
                     "fiatPayoutMethod": {
                       "type": "PAYOUT_TO_BANK",
                       "owner": "Maria Quispe",
@@ -2035,7 +2036,8 @@
                         "accountNumber": "00219300123456789013",
                         "bankAccountType": "SAVINGS",
                         "documentType": "NATIONAL_ID",
-                        "documentId": "45678901"
+                        "documentId": "45678901",
+                        "purpose": "FAMILY_SUPPORT"
                       }
                     }
                   }
@@ -2049,7 +2051,7 @@
                     "countryCode": "DO",
                     "serviceProvider": "DLOCAL",
                     "sourceAmount": 100,
-                    "sourceCurrencyCode": "USDC",
+                    "sourceCurrencyCode": "PYUSD_SOLANA",
                     "fiatPayoutMethod": {
                       "type": "PAYOUT_TO_BANK",
                       "owner": "Ana Martinez",
@@ -2061,7 +2063,8 @@
                         "accountNumber": "12345678901",
                         "bankAccountType": "SAVINGS",
                         "documentType": "NATIONAL_ID",
-                        "documentId": "00112345673"
+                        "documentId": "00112345673",
+                        "purpose": "FAMILY_SUPPORT"
                       }
                     }
                   }
@@ -2569,7 +2572,7 @@
           "receivingBankInformation": {
             "type": "object",
             "additionalProperties": {},
-            "description": "Receiving-bank fields. There is no predefined shape. Call `GET /supported/payment-methods/requirements` without a serviceProvider to get requirements for every provider. Optionally filter by serviceProvider. Nested fields are nested objects (Network Partner `parentKey`). Omitted while instructions are pending (empty `serviceProviderDetails`). Also omitted when Network Partner is unavailable, has no matching rows, or the provider is not LIVE; that is not pending \u2014 `serviceProviderDetails` still holds the stored provider coordinates.",
+            "description": "Receiving-bank fields. There is no predefined shape. Call `GET /network-partner/supported/payment-methods/requirements` without a serviceProvider to get requirements for every provider. Optionally filter by serviceProvider. A field published with a dotted key (`beneficiaryAddress.city`) is a nested object. Omitted while instructions are pending (empty `serviceProviderDetails`). Also omitted when Network Partner is unavailable, has no matching rows, or the provider is not LIVE; that is not pending \u2014 `serviceProviderDetails` still holds the stored provider coordinates.",
             "example": {
               "accountNumber": "1234567890",
               "routingNumber": "021000021"
@@ -4827,7 +4830,7 @@
             "$ref": "#/components/schemas/PaymentMethodResponseDetails"
           }
         ],
-        "description": "Bank-transfer response (ACH, WIRE, FPS, SEPA, PIX, MOBILE_MONEY). There is no predefined field set. Call `GET /supported/payment-methods/requirements` without a serviceProvider to get requirements for every provider. Optionally filter by serviceProvider. Nested fields are nested objects."
+        "description": "Bank-transfer response (ACH, WIRE, FPS, SEPA, PIX, MOBILE_MONEY). There is no predefined field set. Call `GET /network-partner/supported/payment-methods/requirements` without a serviceProvider to get requirements for every provider. Optionally filter by serviceProvider. Nested fields are nested objects."
       },
       "CardOrder": {
         "allOf": [
@@ -4957,7 +4960,7 @@
             ]
           },
           "paymentMethodResponseDetails": {
-            "description": "Method-specific response payload. Card and wallet methods keep a fixed typed shape. Bank-transfer methods have no predefined fields. Call `GET /supported/payment-methods/requirements` without a serviceProvider to get requirements for every provider. Optionally filter by serviceProvider.",
+            "description": "Method-specific response payload. Card and wallet methods keep a fixed typed shape. Bank-transfer methods have no predefined fields. Call `GET /network-partner/supported/payment-methods/requirements` without a serviceProvider to get requirements for every provider. Optionally filter by serviceProvider.",
             "oneOf": [
               {
                 "title": "BankTransferOrder",
@@ -5618,7 +5621,7 @@
           },
           "paymentMethodType": {
             "type": "string",
-            "description": "Canonical Network Partner payment-method code. Not a closed set - eligibility for the requested provider, country and currency pair is resolved against the Network Partner catalog at order creation. Call `GET /supported/payment-methods/requirements` without a serviceProvider to get requirements for every provider. Optionally filter by serviceProvider.",
+            "description": "Canonical Network Partner payment-method code. Not a closed set - eligibility for the requested provider, country and currency pair is resolved against the Network Partner catalog at order creation. Call `GET /network-partner/supported/payment-methods/requirements` without a serviceProvider to get requirements for every provider. Optionally filter by serviceProvider.",
             "example": "ACH",
             "minLength": 1
           },
@@ -5730,10 +5733,10 @@
         "properties": {
           "details": {
             "type": "object",
-            "description": "Payout fields. The keys a payout needs depend on the country, the payment method and the provider. Call `GET /network-partner/supported/payment-methods/requirements` for the keys a country and payment method need. Without a `serviceProvider` it returns every provider's requirements; filter by `serviceProvider` for one provider's. Send each published `key` that is not `derived`; Meld fills the derived ones. Required keys are checked before any provider call: a missing or invalid one returns `BENEFICIARY_DETAILS_INVALID`.\n\nThe properties below are the keys bank payouts use most. Any other published key is accepted too.\n\n- Name the bank with `bankIdentifier`. Never send `bankCode`: it is the provider's code, which Meld fills from the identifier. Sending it, alone or with `bankIdentifier`, returns `BENEFICIARY_DETAILS_INVALID`.\n- A nested field is published with a dotted key (`beneficiaryAddress.city`) and sent as a nested object. Sent under the dotted key itself, it returns `BENEFICIARY_DETAILS_INVALID`.",
+            "description": "Payout fields. The keys a payout needs depend on the country, the payment method and the provider. Call `GET /network-partner/supported/payment-methods/requirements` for the keys a country and payment method need. Without a `serviceProvider` it returns every provider's requirements; filter by `serviceProvider` for one provider's. Send each published `key` that is not `derived`; Meld fills the derived ones. Required keys are checked before any provider call: a missing or invalid one returns `BENEFICIARY_DETAILS_INVALID`.\n\nWhen Meld holds a value for a key on your account, the requirements mark that key `derived`, and sending it returns `BENEFICIARY_DETAILS_INVALID`. Contact Meld support to change the value.\n\nThe properties below are the keys bank payouts use most. Any other published key is accepted too.\n\n- When the requirements list `bankIdentifier`, name the bank with it. Never send `bankCode`: it is the provider's code, which Meld fills from the identifier. Sending it, alone or with `bankIdentifier`, returns `BENEFICIARY_DETAILS_INVALID`.\n- A nested field is published with a dotted key (`beneficiaryAddress.city`) and sent as a nested object. Sent under the dotted key itself, it returns `BENEFICIARY_DETAILS_INVALID`.",
             "properties": {
               "bankIdentifier": {
-                "description": "Names the beneficiary's bank. Look the bank up in `GET /network-partner/banks` and send one of its identifiers.\n\nAn unknown `type`, a blank `value`, or an identifier that names no bank the provider can pay out to returns `BANK_NOT_RESOLVED`, and no order is created. So does a payment method that needs a bank when `bankIdentifier` is missing, or a country the provider has no bank list for.",
+                "description": "Names the beneficiary's bank. `GET /network-partner/banks?countryCode=CO` lists the banks you can name in a country, each with its Meld `code` and, where the bank has them, its `nationalCode` and `swiftBic`. Send one of them.\n\nAn unknown `type`, a blank `value`, or an identifier that names no bank the provider can pay out to returns `BANK_NOT_RESOLVED`, and no order is created. So does a payment method that needs a bank when `bankIdentifier` is missing, or a country the provider has no bank list for.",
                 "allOf": [
                   {
                     "$ref": "#/components/schemas/BankIdentifier"
@@ -5759,6 +5762,11 @@
                 "type": "string",
                 "description": "The number on the identity document that `documentType` names.",
                 "example": "1020304050"
+              },
+              "purpose": {
+                "type": "string",
+                "description": "Why the payment is being sent, such as `FAMILY_SUPPORT`, `EDUCATION` or `GOODS`. The requirements endpoint's `allowedValues` lists the values the corridor accepts. Send it when the requirements list it and don't mark it `derived`.",
+                "example": "FAMILY_SUPPORT"
               },
               "taxId": {
                 "type": "string",
@@ -5814,6 +5822,7 @@
               "bankAccountType": "SAVINGS",
               "documentType": "NATIONAL_ID",
               "documentId": "1020304050",
+              "purpose": "FAMILY_SUPPORT",
               "beneficiaryAddress": {
                 "streetLineOne": "Calle 10 # 5-20"
               }
@@ -5826,7 +5835,7 @@
           },
           "type": {
             "type": "string",
-            "description": "Canonical Network Partner payment-method code for the payout rail. Not a closed set \u2014 eligibility for the requested provider, country and currency is resolved against the Network Partner catalog at order creation, and the code does not define the fields inside `details` \u2014 those come from `GET /supported/payment-methods/requirements`.",
+            "description": "Canonical Network Partner payment-method code for the payout rail. Not a closed set \u2014 eligibility for the requested provider, country and currency is resolved against the Network Partner catalog at order creation, and the code does not define the fields inside `details` \u2014 those come from `GET /network-partner/supported/payment-methods/requirements`.",
             "example": "ACH",
             "minLength": 1
           }
@@ -9980,7 +9989,7 @@
       },
       "BankIdentifier": {
         "type": "object",
-        "description": "Names the beneficiary's bank. Look the bank up in `GET /network-partner/banks` and send one of its identifiers.\n\nAn unknown `type`, a blank `value`, or an identifier that names no bank the provider can pay out to returns `BANK_NOT_RESOLVED`, and no order is created. So does a payment method that needs a bank when `bankIdentifier` is missing, or a country the provider has no bank list for.",
+        "description": "Names the beneficiary's bank. `GET /network-partner/banks?countryCode=CO` lists the banks you can name in a country, each with its Meld `code` and, where the bank has them, its `nationalCode` and `swiftBic`. Send one of them.\n\nAn unknown `type`, a blank `value`, or an identifier that names no bank the provider can pay out to returns `BANK_NOT_RESOLVED`, and no order is created. So does a payment method that needs a bank when `bankIdentifier` is missing, or a country the provider has no bank list for.",
         "required": [
           "type",
           "value"
@@ -9998,7 +10007,7 @@
           },
           "value": {
             "type": "string",
-            "description": "The identifier, as `GET /network-partner/banks` lists it.",
+            "description": "The bank's `code`, `nationalCode` or `swiftBic`, matching `type`.",
             "example": "BANCOLOMBIA"
           }
         }
