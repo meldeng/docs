@@ -41,7 +41,7 @@ In the examples, replace `<YOUR_API_KEY>` with your sandbox API key and `<CUSTOM
 
 ## Test the card flow
 
-Test cards against **Banxa**. It is the provider with a published headless card sandbox, and the cards below are its.
+Test cards against **Banxa**. It is the provider with a published headless card sandbox, and the cards below are its. For Coinme, use the cards in [Test Coinme](#test-coinme) instead.
 
 1. Quote for your country, currency pair and amount, and pick the Banxa quote.
 2. Create the order with `paymentMethodType: CREDIT_DEBIT_CARD`.
@@ -80,6 +80,55 @@ Run at least one decline as well as one success. A decline is the path most inte
 <Note>
   Other providers' card sandboxes behave differently and some reject transactions that would succeed in production. Where a provider publishes test cards, they are listed under its section in [White-Label API and Meld Checkout testing credentials](/docs/stablecoins/sandbox-guide/test).
 </Note>
+
+---
+
+## Test Coinme
+
+Coinme serves US customers and is headless only: quote with `integrationMode=HEADLESS`, or no Coinme quote comes back. In sandbox you can test card buys, card sells and bank sells (ACH, same-day ACH and RTP).
+
+<Warning>
+  Coinme sandbox orders don't reach a final status yet: quotes, order creation and Coinme's card form work, but deposits and completions are not reported back. Contact Meld support before you test past order creation.
+</Warning>
+
+### Before you test Coinme
+
+- Coinme enabled on your sandbox account. Contact Meld support
+- A US test customer with Unified KYC approved and shared with Coinme: name `COINME` in `targetServiceProviders` on `kyc/initiate`, and complete the check as in [KYC Testing](/docs/stablecoins/sandbox-guide/kyc-testing#complete-the-sumsub-check-in-sandbox)
+- Whatever Coinme still asks for. Read `GET /crypto/onramp/COINME/requirements` (or `offramp`) and complete each step it lists, such as Coinme's terms, the US tax certification for sells, and a confirmed phone number. See [Eligibility](/docs/stablecoins/headless-integration/shared-flows/eligibility)
+
+### Coinme card buy and sell
+
+1. Quote with `paymentMethodType: CREDIT_DEBIT_CARD` and pick the Coinme quote.
+2. Create the order. Its `headlessPresentation` is `VENDOR_SDK` with protocol `COINME_VAULT`.
+3. Mount the order with the [Meld SDK](/docs/stablecoins/headless-integration/sdks). The customer enters the card in Coinme's own card form, and Coinme's risk check runs next to it. Coinme refuses a card order without that check, so it can't be tested through the API alone.
+4. Enter one of the cards below. Coinme verifies a new card before it can be used, which can take a moment.
+
+For a sell, the card is the payout card. Send the crypto to the order's `walletAddress`; the sale runs once the deposit arrives and the card is verified.
+
+| Card network | Card number | CVV | Expiry date |
+| --- | --- | --- | --- |
+| Visa | 4242 4242 4242 4242 | Any 3 digits | Any future date |
+| Visa | 4000 0566 5566 5556 | Any 3 digits | Any future date |
+| Mastercard | 5555 5555 5555 4444 | Any 3 digits | Any future date |
+| Mastercard | 5200 8282 8282 8210 | Any 3 digits | Any future date |
+| Mastercard | 2223 0031 2200 3222 | Any 3 digits | Any future date |
+
+Coinme's sandbox accepts standard test card numbers and saves each one as a debit card. A card number can belong to only one Coinme customer, and the sandbox is shared, so a number may already be taken: Coinme then refuses it as already in use, and you use another. `4111 1111 1111 1111` is already taken.
+
+### Coinme bank sell
+
+Create the sell with `fiatPayoutMethod.type` set to `ACH`, `SAME_DAY_ACH` or `RTP` and the bank details in `fiatPayoutMethod.details`, then send the crypto to the order's `walletAddress`. Coinme registers the bank account with its banking partner before it pays out.
+
+### Simulate a rejected sell
+
+Coinme's sandbox fails a payout of these exact amounts. Size the sell so the quote's payout is the amount you want, and send `refundWalletAddress` on the create request: Meld returns a rejected sell's deposit there, less the network fee.
+
+| Payout | Payout method | Result |
+| --- | --- | --- |
+| $13.10, $13.11 | Card | Rejected. The order ends `REFUNDED` |
+| $3.10, $3.11 | ACH, same-day ACH, RTP | Rejected. The order ends `REFUNDED` |
+| $3.12, $3.13 | ACH, same-day ACH, RTP | Fails at first, then completes. The order ends `SETTLED` |
 
 ---
 
