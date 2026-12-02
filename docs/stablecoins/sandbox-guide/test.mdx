@@ -130,3 +130,7 @@ Embed the widget and handle the signing request, as described in [MoneyGram cash
 * Send the transfer on devnet. The signing request's `requiredNetwork` is `testnet`.
 
 MoneyGram issues a reference number, but it can't be picked up in sandbox, so the cash-out doesn't reach `SETTLED`.
+
+### Refund
+
+Reopen a finished cash-out with [Reopen a transaction in the widget](/api-reference/crypto/retail-ramp/crypto-session-widget-transaction-reopen) and choose **Cancel transfer** in MoneyGram's widget. MoneyGram returns the devnet USDC to the wallet, and the transaction moves to `REFUNDED`.

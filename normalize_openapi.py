@@ -25,6 +25,7 @@ PATH_PRIORITY_BY_SERVICE = {
     "crypto": [
         "/payments/crypto/quote",
         "/crypto/session/widget",
+        "/crypto/session/widget/transactions/{transactionId}",
         "/payments/transactions/{id}",
         "/payments/transactions",
         "/payments/transactions/sessions/{sessionId}",
