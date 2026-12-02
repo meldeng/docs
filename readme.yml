@@ -40,6 +40,7 @@ sp_crypto_widget: &supported_crypto_widget_sp
   - KRYPTONIM
   - KOYWE
   - MERCURYO
+  - MONEYGRAM
   - ONMETA
   - ONRAMPMONEY
   - PAYBIS
