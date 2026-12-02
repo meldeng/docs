@@ -41,7 +41,7 @@ In the examples, replace `<YOUR_API_KEY>` with your sandbox API key and `<CUSTOM
 
 ## Test the card flow
 
-Test cards against **Banxa**. It is the provider with a published headless card sandbox, and the cards below are its. For Coinme, use the cards in [Test Coinme](#test-coinme) instead.
+Test cards against **Banxa**. It is the provider with a published headless card sandbox, and the cards below are its. For Coinme, see [Test Coinme](#test-coinme) instead.
 
 1. Quote for your country, currency pair and amount, and pick the Banxa quote.
 2. Create the order with `paymentMethodType: CREDIT_DEBIT_CARD`.
@@ -102,19 +102,11 @@ Coinme serves US customers and is headless only: quote with `integrationMode=HEA
 1. Quote with `paymentMethodType: CREDIT_DEBIT_CARD` and pick the Coinme quote.
 2. Create the order. Its `headlessPresentation` is `VENDOR_SDK` with protocol `COINME_VAULT`.
 3. Mount the order with the [Meld SDK](/docs/stablecoins/headless-integration/sdks). The customer enters the card in Coinme's own card form, and Coinme's risk check runs next to it. Coinme refuses a card order without that check, so it can't be tested through the API alone.
-4. Enter one of the cards below. Coinme verifies a new card before it can be used, which can take a moment.
+4. Enter a test card: any standard test card number from the internet, with any CVV and a future expiry date. Coinme verifies a new card before it can be used, which can take a moment.
 
 For a sell, the card is the payout card. Send the crypto to the order's `walletAddress`; the sale runs once the deposit arrives and the card is verified.
 
-| Card network | Card number | CVV | Expiry date |
-| --- | --- | --- | --- |
-| Visa | 4242 4242 4242 4242 | Any 3 digits | Any future date |
-| Visa | 4000 0566 5566 5556 | Any 3 digits | Any future date |
-| Mastercard | 5555 5555 5555 4444 | Any 3 digits | Any future date |
-| Mastercard | 5200 8282 8282 8210 | Any 3 digits | Any future date |
-| Mastercard | 2223 0031 2200 3222 | Any 3 digits | Any future date |
-
-Coinme's sandbox accepts standard test card numbers and saves each one as a debit card. A card number can belong to only one Coinme customer, and the sandbox is shared, so a number may already be taken: Coinme then refuses it as already in use, and you use another. `4111 1111 1111 1111` is already taken.
+A card number can belong to only one Coinme customer, and Coinme's sandbox is shared, so a number may already be taken. If Coinme refuses the card as already in use, enter a different one.
 
 ### Coinme bank sell
 
