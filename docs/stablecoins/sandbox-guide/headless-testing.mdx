@@ -85,32 +85,158 @@ Run at least one decline as well as one success. A decline is the path most inte
 
 ## Test Coinme
 
-Coinme serves US customers and is headless only: quote with `integrationMode=HEADLESS`, or no Coinme quote comes back. In sandbox you can test card buys, card sells and bank sells (ACH, same-day ACH and RTP).
+Coinme serves US customers and is headless only. In sandbox you can test card buys, bank buys (virtual account), card sells and bank sells (ACH, same-day ACH and RTP). Send `Meld-Version: 2026-05-01` or later on every call below.
 
 <Warning>
-  Coinme sandbox orders don't reach a final status yet: quotes, order creation and Coinme's card form work, but deposits and completions are not reported back. Contact Meld support before you test past order creation.
+  Coinme sandbox orders don't reach a final status yet: quotes, orders, deposit instructions and Coinme's card form work, but deposits and completions are not reported back. Contact Meld support before you test past order creation.
 </Warning>
 
 ### Before you test Coinme
 
 - Coinme enabled on your sandbox account. Contact Meld support
 - A US test customer with Unified KYC approved and shared with Coinme: name `COINME` in `targetServiceProviders` on `kyc/initiate`, and complete the check as in [KYC Testing](/docs/stablecoins/sandbox-guide/kyc-testing#complete-the-sumsub-check-in-sandbox)
-- Whatever Coinme still asks for. Read `GET /crypto/onramp/COINME/requirements` (or `offramp`) and complete each step it lists, such as Coinme's terms, the US tax certification for sells, and a confirmed phone number. See [Eligibility](/docs/stablecoins/headless-integration/shared-flows/eligibility)
+- Whatever Coinme still asks for. Read the requirements and complete each step they list, such as Coinme's terms, the US tax certification for sells, and a confirmed phone number. See [Eligibility](/docs/stablecoins/headless-integration/shared-flows/eligibility)
 
-### Coinme card buy and sell
+```bash
+curl -s "https://api-sb.meld.io/crypto/offramp/COINME/requirements?customerId=<CUSTOMER_ID>&countryCode=US&subdivision=US-WA" \
+  -H "Authorization: BASIC <YOUR_API_KEY>" \
+  -H "Meld-Version: 2026-05-01"
+```
 
-1. Quote with `paymentMethodType: CREDIT_DEBIT_CARD` and pick the Coinme quote.
-2. Create the order. Its `headlessPresentation` is `VENDOR_SDK` with protocol `COINME_VAULT`.
-3. Mount the order with the [Meld SDK](/docs/stablecoins/headless-integration/sdks). The customer enters the card in Coinme's own card form, and Coinme's risk check runs next to it. Coinme refuses a card order without that check, so it can't be tested through the API alone.
-4. Enter a test card: any standard test card number from the internet, with any CVV and a future expiry date. Coinme verifies a new card before it can be used, which can take a moment.
+Use `/crypto/onramp/COINME/requirements` before a buy.
 
-For a sell, the card is the payout card. Send the crypto to the order's `walletAddress`; the sale runs once the deposit arrives and the card is verified.
+### Quote
 
-A card number can belong to only one Coinme customer, and Coinme's sandbox is shared, so a number may already be taken. If Coinme refuses the card as already in use, enter a different one.
+Pass `integrationMode=HEADLESS` as a query parameter, or no Coinme quote comes back.
 
-### Coinme bank sell
+```bash
+curl -s -X POST "https://api-sb.meld.io/payments/crypto/quote?integrationMode=HEADLESS" \
+  -H "Authorization: BASIC <YOUR_API_KEY>" \
+  -H "Meld-Version: 2026-05-01" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "customerId": "<CUSTOMER_ID>",
+    "serviceProviders": ["COINME"],
+    "countryCode": "US",
+    "subdivision": "US-WA",
+    "sourceCurrencyCode": "USD",
+    "sourceAmount": "100",
+    "destinationCurrencyCode": "USDC",
+    "destinationNetworkCode": "ETH",
+    "paymentMethodType": "CREDIT_DEBIT_CARD",
+    "walletAddress": "<WALLET_ADDRESS>"
+  }'
+```
 
-Create the sell with `fiatPayoutMethod.type` set to `ACH`, `SAME_DAY_ACH` or `RTP` and the bank details in `fiatPayoutMethod.details`, then send the crypto to the order's `walletAddress`. Coinme registers the bank account with its banking partner before it pays out.
+**Expected:** `200` with a `COINME` quote whose `integrationMode` is `HEADLESS`. For a sell, swap the currencies (`USDC` to `USD`), drop `destinationNetworkCode`, and use `CREDIT_DEBIT_CARD`, `ACH`, `SAME_DAY_ACH` or `RTP`.
+
+### Card buy
+
+```bash
+curl -s -X POST "https://api-sb.meld.io/crypto/order/headless/onramp" \
+  -H "Authorization: BASIC <YOUR_API_KEY>" \
+  -H "Meld-Version: 2026-05-01" \
+  -H "X-Idempotency-Key: <UUID>" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "customerId": "<CUSTOMER_ID>",
+    "externalOrderId": "my-coinme-buy-001",
+    "serviceProvider": "COINME",
+    "paymentMethodType": "CREDIT_DEBIT_CARD",
+    "countryCode": "US",
+    "subdivision": "US-WA",
+    "sourceCurrencyCode": "USD",
+    "sourceAmount": "100",
+    "destinationCurrencyCode": "USDC",
+    "destinationNetworkCode": "ETH",
+    "destinationWalletAddress": "<WALLET_ADDRESS>"
+  }'
+```
+
+**Expected:** `201` with `headlessPresentation` set to `VENDOR_SDK` and protocol `COINME_VAULT`. Mount the order with the [Meld SDK](/docs/stablecoins/headless-integration/sdks): the customer enters the card in Coinme's own card form, and Coinme's risk check runs next to it. Coinme refuses a card order without that check, so the payment can't be completed through the API alone.
+
+Enter any standard test card number from the internet, with any CVV and a future expiry date. Coinme verifies a new card before it can be used, which can take a moment. A card number can belong to only one Coinme customer, and Coinme's sandbox is shared, so a number may already be taken. If Coinme refuses the card as already in use, enter a different one.
+
+### Bank buy
+
+A bank buy pays into the customer's standing virtual account at Coinme.
+
+```bash
+curl -s -X POST "https://api-sb.meld.io/payments/virtual-account/deposit-instructions" \
+  -H "Authorization: BASIC <YOUR_API_KEY>" \
+  -H "Meld-Version: 2026-05-01" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "customerId": "<CUSTOMER_ID>",
+    "serviceProvider": "COINME",
+    "paymentMethodType": "ACH",
+    "countryCode": "US",
+    "sourceCurrencyCode": "USD",
+    "destinationCurrencyCode": "USDC",
+    "destinationNetworkCode": "ETH",
+    "destinationWalletAddress": "<WALLET_ADDRESS>"
+  }'
+```
+
+**Expected:** `201` with a `depositInstructionsId` and the account and routing numbers in `receivingBankInformation`. The [deposit simulator](#simulate-a-payment-or-deposit) doesn't cover Coinme, so the deposit itself can't be made in sandbox.
+
+### Card sell
+
+```bash
+curl -s -X POST "https://api-sb.meld.io/crypto/order/headless/offramp" \
+  -H "Authorization: BASIC <YOUR_API_KEY>" \
+  -H "Meld-Version: 2026-05-01" \
+  -H "X-Idempotency-Key: <UUID>" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "customerId": "<CUSTOMER_ID>",
+    "serviceProvider": "COINME",
+    "countryCode": "US",
+    "sourceCurrencyCode": "USDC",
+    "sourceAmount": "100",
+    "destinationCurrencyCode": "USD",
+    "sourceWalletAddress": "<WALLET_ADDRESS>",
+    "refundWalletAddress": "<WALLET_ADDRESS>",
+    "fiatPayoutMethod": { "type": "CREDIT_DEBIT_CARD", "details": {} }
+  }'
+```
+
+**Expected:** `201` with `status: AWAITING_DEPOSIT` and the deposit address in `walletAddress`. Mount the order with the Meld SDK to pick the payout card in Coinme's card form, then send the crypto to `walletAddress`. The sale runs once the deposit arrives and the card is verified. A new Coinme sell cancels the customer's older sells of the same asset that are still awaiting a deposit.
+
+### Bank sell
+
+Send the bank account in `fiatPayoutMethod.details`, with `type` set to `ACH`, `SAME_DAY_ACH` or `RTP`. Coinme registers the account with its banking partner before it pays out.
+
+```bash
+curl -s -X POST "https://api-sb.meld.io/crypto/order/headless/offramp" \
+  -H "Authorization: BASIC <YOUR_API_KEY>" \
+  -H "Meld-Version: 2026-05-01" \
+  -H "X-Idempotency-Key: <UUID>" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "customerId": "<CUSTOMER_ID>",
+    "serviceProvider": "COINME",
+    "countryCode": "US",
+    "sourceCurrencyCode": "USDC",
+    "sourceAmount": "100",
+    "destinationCurrencyCode": "USD",
+    "sourceWalletAddress": "<WALLET_ADDRESS>",
+    "refundWalletAddress": "<WALLET_ADDRESS>",
+    "fiatPayoutMethod": {
+      "type": "ACH",
+      "details": {
+        "bankAccountType": "CHECKING",
+        "routingNumber": "021000021",
+        "accountNumber": "123456789012",
+        "bankName": "Test Bank",
+        "beneficiaryAddress": { "streetLineOne": "400 Broad St", "city": "Seattle", "state": "WA", "postalCode": "98109", "country": "US" },
+        "bankAddress": { "streetLineOne": "270 Park Ave", "city": "New York", "state": "NY", "postalCode": "10017", "country": "US" }
+      }
+    }
+  }'
+```
+
+**Expected:** `201` with `status: AWAITING_DEPOSIT` and the deposit address in `walletAddress`. Send the crypto there to start the sale.
 
 ### Simulate a rejected sell
 
