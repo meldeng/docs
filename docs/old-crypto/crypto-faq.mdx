@@ -19,7 +19,7 @@ noindex: true
 
 ## **Q1:** How do I know which countries / payment methods / fiat currencies / tokens can be used for a crypto transaction?
 
-**A:** Use Meld's [Network Partner endpoints](/api-reference/network-partners) to find this information. Scope each call with `category` (for example `CRYPTO_ONRAMP`) and `country`, and narrow it to particular onramps with `partners`.
+**A:** Use Meld's [Network Partner endpoints](/api-reference/network-partners) to find this information. Scope each call with `category` (for example `CRYPTO_ONRAMP`) and `country`. To narrow results to particular onramps, pass `partner` to the currencies endpoint, or `partners` to the countries, payment methods and routes endpoints.
 
 ## **Q2:** What is the difference between Meld's Widget and Wizard? Which should I use?
 

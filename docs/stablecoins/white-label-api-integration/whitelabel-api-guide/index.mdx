@@ -370,7 +370,7 @@ curl 'https://api-sb.meld.io/network-partner/supported/payment-methods?category=
 GET /network-partner/supported/routes/{category}/{countryCode}/{sourceCurrencyCode}/{destinationCurrencyCode}
 ```
 
-Routes return the partners and payment methods that serve a currency pair, **and** the per-method min/max limits (which replaced the standalone limits endpoint).
+Routes return the partners and payment methods that serve a currency pair, **and** the per-method min/max limits.
 
 - **On-ramp:** `source = fiat`, `destination = crypto` → `.../CRYPTO_ONRAMP/US/USD/USDC`
 - **Off-ramp:** `source = crypto`, `destination = fiat` → `.../CRYPTO_OFFRAMP/US/USDC/USD`
