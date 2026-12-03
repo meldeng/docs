@@ -17,6 +17,26 @@
   "favicon": "/favicon.svg",
   "redirects": [
     {
+      "source": "/api-reference/service-providers",
+      "destination": "/api-reference/network-partners",
+      "permanent": true
+    },
+    {
+      "source": "/api-reference/service-providers/:slug*",
+      "destination": "/api-reference/network-partners",
+      "permanent": true
+    },
+    {
+      "source": "/docs/stablecoins/white-label-api-integration/migration-service-provider-to-network-partner",
+      "destination": "/docs/stablecoins/white-label-api-integration/whitelabel-api-guide",
+      "permanent": true
+    },
+    {
+      "source": "/docs/old-crypto/integration-options-old/crypto-widget/recommended-white-label-flow",
+      "destination": "/docs/stablecoins/white-label-api-integration/whitelabel-api-guide",
+      "permanent": true
+    },
+    {
       "source": "/",
       "destination": "/docs/welcome/overview"
     },
@@ -161,8 +181,7 @@
                           "docs/stablecoins/white-label-api-integration/whitelabel-api-guide/supporting-multiple-downstream-applications",
                           "docs/stablecoins/white-label-api-integration/whitelabel-api-guide/best-practices"
                         ]
-                      },
-                      "docs/stablecoins/white-label-api-integration/migration-service-provider-to-network-partner"
+                      }
                     ]
                   },
                   {
@@ -516,13 +535,6 @@
                 }
               },
               {
-                "group": "Service Providers",
-                "openapi": {
-                  "source": "openapi/serviceproviders-20260203.json",
-                  "directory": "api-reference/service-providers"
-                }
-              },
-              {
                 "group": "Webhooks",
                 "openapi": {
                   "source": "openapi/webhooks-20260203.json",
@@ -597,8 +609,7 @@
                           "docs/stablecoins/white-label-api-integration/whitelabel-api-guide/supporting-multiple-downstream-applications",
                           "docs/stablecoins/white-label-api-integration/whitelabel-api-guide/best-practices"
                         ]
-                      },
-                      "docs/stablecoins/white-label-api-integration/migration-service-provider-to-network-partner"
+                      }
                     ]
                   },
                   {
@@ -945,13 +956,6 @@
                 }
               },
               {
-                "group": "Service Providers",
-                "openapi": {
-                  "source": "openapi/serviceproviders-20250304.json",
-                  "directory": "api-reference/service-providers"
-                }
-              },
-              {
                 "group": "Webhooks",
                 "openapi": {
                   "source": "openapi/webhooks-20250304.json",
@@ -1024,8 +1028,7 @@
                           "docs/stablecoins/white-label-api-integration/whitelabel-api-guide/supporting-multiple-downstream-applications",
                           "docs/stablecoins/white-label-api-integration/whitelabel-api-guide/best-practices"
                         ]
-                      },
-                      "docs/stablecoins/white-label-api-integration/migration-service-provider-to-network-partner"
+                      }
                     ]
                   },
                   {
@@ -1369,13 +1372,6 @@
                 "openapi": {
                   "source": "openapi/customer-20231219.json",
                   "directory": "api-reference/customer"
-                }
-              },
-              {
-                "group": "Service Providers",
-                "openapi": {
-                  "source": "openapi/serviceproviders-20231219.json",
-                  "directory": "api-reference/service-providers"
                 }
               },
               {

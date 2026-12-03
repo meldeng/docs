@@ -20,7 +20,6 @@ on:
           - crypto
           - webhooks
           - customer
-          - serviceproviders
           - networkpartner
           - beta
       version:
@@ -76,7 +75,6 @@ jobs:
               payments|crypto)   backend_service="payment"          ;;
               banklinking)       backend_service="aggregation"      ;;
               customer)          backend_service="account"          ;;
-              serviceproviders)  backend_service="service-provider" ;;
               networkpartner)    backend_service="network-partner"  ;;
               webhooks)          backend_service="notification"     ;;
               beta)              backend_service="metric"           ;;
