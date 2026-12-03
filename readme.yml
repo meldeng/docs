@@ -1326,6 +1326,8 @@ network-partner-http:
     tags:
       - name: Supported
         description: ""
+      - name: Banks
+        description: ""
     meld_oas: network-partner
     oas_url: https://api-{env}.meld.io/network-partner/q/openapi?format=json
     security: []
@@ -1334,6 +1336,15 @@ network-partner-http:
       "2026-02-03":
         readme_oas:
           - None
+        # The bank list partners name `bankIdentifier` from. An exact path, so /banks/resolve stays out.
+        paths_to_keep:
+          /network-partner/banks:
+            methods:
+              - get
+            tags:
+              - Banks
+            security:
+              - ApiKeyAuth: []
         path_prefixes_to_keep:
           /network-partner/supported:
             methods:
