@@ -380,7 +380,7 @@ Routes return the partners and payment methods that serve a currency pair, **and
 | `partners` | comma-joined partner allow-list, e.g. `transak,banxa` |
 | `paymentMethod` | a `method` id to filter routes by rail |
 | `paymentType` | broad bucket, e.g. `CARD` |
-| `subdivision` | state/region (e.g. US state) — replaces the legacy `states[]` discovery |
+| `subdivision` | state/region (e.g. US state) |
 
 Each route is:
 
@@ -391,7 +391,7 @@ RoutePaymentMethod = {
   paymentType,        // broad bucket: CARD, MOBILE_WALLET, BANK_TRANSFER
   name,               // canonical method id — SAME value as `method` from /supported/payment-methods (send as paymentMethodType)
   partnerMethodName,  // provider-specific label (informational only)
-  limits: { currencyCode, min, max } | null,   // replaces the legacy limits endpoint
+  limits: { currencyCode, min, max } | null,
   logo?: { dark, light },
   headlessSupported?  // true = rail supports headless checkout
 }
