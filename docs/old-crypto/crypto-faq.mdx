@@ -19,7 +19,7 @@ noindex: true
 
 ## **Q1:** How do I know which countries / payment methods / fiat currencies / tokens can be used for a crypto transaction?
 
-**A:** Use Meld's [service provider properties endpoints](/api-reference/service-providers/service-provider/service-providers-search) to find this information. You can pass in a particular onramp or set of onramps, or use the query param `accountFilter=true` to only return back data for the onramps your account has enabled.
+**A:** Use Meld's [Network Partner endpoints](/api-reference/network-partners) to find this information. Scope each call with `category` (for example `CRYPTO_ONRAMP`) and `country`, and narrow it to particular onramps with `partners`.
 
 ## **Q2:** What is the difference between Meld's Widget and Wizard? Which should I use?
 

@@ -12,7 +12,7 @@ Keep in mind that both the wizard and widget support buying and selling crypto, 
 Here are the steps for the widget flow:
 
 1. In your own UI, figure out what kind of transaction the user wants to make (buy, sell, transfer, NFT checkout).
-2. Call Meld's service provider properties endpoints to find out the list of tokens, fiat currencies, payment methods, etc supported for the specific flow.
+2. Call Meld's [Network Partner endpoints](/api-reference/network-partners) to find out the list of tokens, fiat currencies, payment methods, etc supported for the specific flow.
 3. In your own UI, figure out the details of the transaction. For example, the user enters that they would like to buy $100 of Bitcoin to wallet address `ABCD` using a credit card. You can see which fields are required for each transaction type [here](/api-reference/crypto/retail-ramp/crypto-session-widget-create).
 4. If the flow is a buy or sell flow, hit Meld's [quote endpoint](/api-reference/crypto/retail-ramp/crypto-quote-get) to get a list of quotes from various onramps that can support the transaction. If the user is doing a transfer or NFT checkout, this step is skipped.
 5. Call Meld's [widget endpoint](/api-reference/crypto/retail-ramp/crypto-session-widget-create). The widget endpoint will return a url, which you can either open as a popup, embedded in your own page, or fully redirect to. This url will have the onramp's UI, which the user will go through to complete the transaction in the widget.

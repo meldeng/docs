@@ -123,11 +123,7 @@ All discovery is parameterized by a `category`. Retail ramp uses exactly two:
   Putting the segments in the wrong order returns **HTTP 200 with an empty `[]`** — not a 404 — which silently starves payment-method and limit discovery. Always order by direction.
 </Warning>
 
-### Upgrading from the Service Provider API?
-
-If you previously integrated against the legacy `/service-providers/*` discovery endpoints, they are deprecated and slated for removal, and are replaced by the category-scoped `/network-partner/*` family used throughout this guide. Migrate as soon as you can — see the [migration guide](/docs/stablecoins/white-label-api-integration/migration-service-provider-to-network-partner).
-
-The three transaction endpoints are unchanged: `POST /payments/crypto/quote`, `POST /crypto/session/widget`, and `GET /payments/transactions/{transactionId}`.
+Alongside these discovery endpoints, the flow uses three transaction endpoints: `POST /payments/crypto/quote`, `POST /crypto/session/widget`, and `GET /payments/transactions/{transactionId}`.
 
 <Note>
   Swap variants (`CRYPTO_ONRAMP_SWAP` / `CRYPTO_OFFRAMP_SWAP`) and virtual-account categories also exist but are out of scope for this retail buy/sell guide.
