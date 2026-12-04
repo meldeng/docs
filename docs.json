@@ -99,6 +99,66 @@
       "source": "/docs/stablecoins/white-label-api-integration/headless-apple-pay",
       "destination": "/docs/stablecoins/headless-integration/wallets",
       "permanent": true
+    },
+    {
+      "source": "/docs/webhook-events",
+      "destination": "/docs/stablecoins/for-all-products/webhook-events",
+      "permanent": true
+    },
+    {
+      "source": "/docs/step-1-accept-your-dashboard-invite",
+      "destination": "/docs/bank-linking/onboarding/step-1-accept-your-dashboard-invite",
+      "permanent": true
+    },
+    {
+      "source": "/docs/whitelabel-api-guide",
+      "destination": "/docs/stablecoins/white-label-api-integration/whitelabel-api-guide",
+      "permanent": true
+    },
+    {
+      "source": "/docs/overview",
+      "destination": "/docs/welcome/overview",
+      "permanent": true
+    },
+    {
+      "source": "/docs/webhooks-authentication",
+      "destination": "/docs/stablecoins/for-all-products/webhooks-authentication",
+      "permanent": true
+    },
+    {
+      "source": "/docs/webhook-authentication",
+      "destination": "/docs/bank-linking/onboarding/step-5-setting-up-webhooks/webhook-authentication",
+      "permanent": true
+    },
+    {
+      "source": "/docs/connection-errors-and-reasons",
+      "destination": "/docs/bank-linking/get-connection-data/connection-statuses-and-errors/connection-errors-and-reasons",
+      "permanent": true
+    },
+    {
+      "source": "/docs/connection-statuses-and-errors",
+      "destination": "/docs/bank-linking/get-connection-data/connection-statuses-and-errors",
+      "permanent": true
+    },
+    {
+      "source": "/docs/debugging-activity-log",
+      "destination": "/docs/bank-linking/testing-and-debugging/debugging-activity-log",
+      "permanent": true
+    },
+    {
+      "source": "/docs/plaid",
+      "destination": "/docs/bank-linking/partner-details/plaid",
+      "permanent": true
+    },
+    {
+      "source": "/docs/duplicate-connections",
+      "destination": "/docs/bank-linking/get-connection-data/duplicate-connections",
+      "permanent": true
+    },
+    {
+      "source": "/docs/getting-started",
+      "destination": "/docs/meld-api/getting-started",
+      "permanent": true
     }
   ],
   "navbar": {
