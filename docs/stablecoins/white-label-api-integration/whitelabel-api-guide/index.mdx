@@ -123,11 +123,7 @@ All discovery is parameterized by a `category`. Retail ramp uses exactly two:
   Putting the segments in the wrong order returns **HTTP 200 with an empty `[]`** — not a 404 — which silently starves payment-method and limit discovery. Always order by direction.
 </Warning>
 
-### Upgrading from the Service Provider API?
-
-If you previously integrated against the legacy `/service-providers/*` discovery endpoints, they are deprecated and slated for removal, and are replaced by the category-scoped `/network-partner/*` family used throughout this guide. Migrate as soon as you can — see the [migration guide](/docs/stablecoins/white-label-api-integration/migration-service-provider-to-network-partner).
-
-The three transaction endpoints are unchanged: `POST /payments/crypto/quote`, `POST /crypto/session/widget`, and `GET /payments/transactions/{transactionId}`.
+Alongside these discovery endpoints, the flow uses three transaction endpoints: `POST /payments/crypto/quote`, `POST /crypto/session/widget`, and `GET /payments/transactions/{transactionId}`.
 
 <Note>
   Swap variants (`CRYPTO_ONRAMP_SWAP` / `CRYPTO_OFFRAMP_SWAP`) and virtual-account categories also exist but are out of scope for this retail buy/sell guide.
@@ -374,7 +370,7 @@ curl 'https://api-sb.meld.io/network-partner/supported/payment-methods?category=
 GET /network-partner/supported/routes/{category}/{countryCode}/{sourceCurrencyCode}/{destinationCurrencyCode}
 ```
 
-Routes return the partners and payment methods that serve a currency pair, **and** the per-method min/max limits (which replaced the standalone limits endpoint).
+Routes return the partners and payment methods that serve a currency pair, **and** the per-method min/max limits.
 
 - **On-ramp:** `source = fiat`, `destination = crypto` → `.../CRYPTO_ONRAMP/US/USD/USDC`
 - **Off-ramp:** `source = crypto`, `destination = fiat` → `.../CRYPTO_OFFRAMP/US/USDC/USD`
@@ -384,7 +380,7 @@ Routes return the partners and payment methods that serve a currency pair, **and
 | `partners` | comma-joined partner allow-list, e.g. `transak,banxa` |
 | `paymentMethod` | a `method` id to filter routes by rail |
 | `paymentType` | broad bucket, e.g. `CARD` |
-| `subdivision` | state/region (e.g. US state) — replaces the legacy `states[]` discovery |
+| `subdivision` | state/region (e.g. US state) |
 
 Each route is:
 
@@ -395,7 +391,7 @@ RoutePaymentMethod = {
   paymentType,        // broad bucket: CARD, MOBILE_WALLET, BANK_TRANSFER
   name,               // canonical method id — SAME value as `method` from /supported/payment-methods (send as paymentMethodType)
   partnerMethodName,  // provider-specific label (informational only)
-  limits: { currencyCode, min, max } | null,   // replaces the legacy limits endpoint
+  limits: { currencyCode, min, max } | null,
   logo?: { dark, light },
   headlessSupported?  // true = rail supports headless checkout
 }

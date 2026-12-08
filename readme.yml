@@ -40,6 +40,7 @@ sp_crypto_widget: &supported_crypto_widget_sp
   - KRYPTONIM
   - KOYWE
   - MERCURYO
+  - MONEYGRAM
   - ONMETA
   - ONRAMPMONEY
   - PAYBIS
@@ -1173,157 +1174,14 @@ account-http:
             - path: properties.serviceProvider.enum
               replace_with: *supported_virtual_account_sp
 # ----------------------------------------------------------------------
-# ROUTING
-# SERVICE PROVIDERS
-# ----------------------------------------------------------------------
-service-provider-http:
-  # ROUTING:
-  #   tags:
-  #     - name: Routing
-  #   meld_oas: serviceprovider
-  #   versions:
-  #     unversioned:
-  #       readme_oas: 628192bcaea1be00210355a9
-  #       paths_to_keep:
-  #         /service-providers/routing/options:
-  #           methods:
-  #             - post
-  #           tags:
-  #             - Routing
-  #         /service-providers/routing/preferred:
-  #           methods:
-  #             - post
-  #           tags:
-  #             - Routing
-  #         /service-providers/routing/rules:
-  #           methods:
-  #             - get
-  #             - post
-  #           tags:
-  #             - Routing
-  #         /service-providers/routing/rules/{ruleId}:
-  #           methods:
-  #             - get
-  #             - delete
-  #             - patch
-  #           tags:
-  #             - Routing
-  #       components_to_modify:
-  #         PaymentMethod20220815:
-  #           - path: properties.paymentType.enum
-  #             replace_with: *supported_payment_method_types
-  #         Route:
-  #           - path: properties.serviceProvider.enum
-  #             replace_with: *supported_all_sp
-  #         ServiceProviderCountryPropertiesPaymentMethod:
-  #           - path: properties.type.enum
-  #             replace_with: *supported_payment_method_types
-  #         Signals:
-  #           - path: properties.serviceProviders.items.enum
-  #             replace_with: *supported_all_sp
-  SERVICE PROVIDERS:
-    tags:
-      - name: Service Provider
-    meld_oas: serviceprovider
-    versions:
-      unversioned:
-        readme_oas:
-          - 625a3056c523a80038e31192 # v1.0 (unversioned)
-        paths_to_keep:
-          /service-providers:
-            methods:
-              - get
-            tags:
-              - Service Provider
-          /service-providers/properties/countries:
-            methods:
-              - get
-            tags:
-              - Service Provider
-          /service-providers/properties/crypto-currencies:
-            methods:
-              - get
-            tags:
-              - Service Provider
-          /service-providers/properties/defaults/by-country:
-            methods:
-              - get
-            tags:
-              - Service Provider
-          /service-providers/properties/fiat-currencies:
-            methods:
-              - get
-            tags:
-              - Service Provider
-          /service-providers/properties/payment-methods:
-            methods:
-              - get
-            tags:
-              - Service Provider
-          /service-providers/limits/crypto-currency-sells:
-            methods:
-              - get
-            tags:
-              - Service Provider
-          /service-providers/limits/fiat-currency-purchases:
-            methods:
-              - get
-            tags:
-              - Service Provider
-          /service-providers/limits/kyc-fiat-levels:
-            methods:
-              - get
-            tags:
-              - Service Provider
-
-        components_to_modify:
-          Route:
-            - path: properties.serviceProvider.enum
-              replace_with: *supported_crypto_sp
-          Signals:
-            - path: properties.serviceProviders.items.enum
-              replace_with: *supported_crypto_sp
-      "2022-07-19":
-        readme_oas:
-          - 62e3573b905fdb0087354cd6
-      "2022-09-21":
-        readme_oas:
-          - 6346ee020f58df0f8949c115
-      "2022-11-10":
-        readme_oas:
-          - 6377ffc3e0741a0070e424a5
-      "2023-11-22":
-        readme_oas:
-          - None # did not publish this version
-      "2023-12-19":
-        readme_oas:
-          - 65cbfc32d449210018494841
-      "2024-04-27":
-        readme_oas:
-          - 660f3d23f3a6d2002532dcce
-        paths_to_keep:
-          /service-providers/properties/payment-methods:
-            methods:
-              - get
-            tags:
-              - Service Provider
-        components_to_modify:
-          PaymentMethod20240427:
-            - path: properties.paymentType.enum
-              replace_with: *supported_payment_method_types
-      "2025-03-04":
-        readme_oas:
-          - 682cb9beb99d430011b9782f
-      "2026-02-03":
-        readme_oas:
-          - None
-# ----------------------------------------------------------------------
 # NETWORK PARTNERS
 # ----------------------------------------------------------------------
 network-partner-http:
   NETWORK PARTNER:
     tags:
       - name: Supported
+        description: ""
+      - name: Banks
         description: ""
     meld_oas: network-partner
     oas_url: https://api-{env}.meld.io/network-partner/q/openapi?format=json
@@ -1333,6 +1191,15 @@ network-partner-http:
       "2026-02-03":
         readme_oas:
           - None
+        # The bank list partners name `bankIdentifier` from. An exact path, so /banks/resolve stays out.
+        paths_to_keep:
+          /network-partner/banks:
+            methods:
+              - get
+            tags:
+              - Banks
+            security:
+              - ApiKeyAuth: []
         path_prefixes_to_keep:
           /network-partner/supported:
             methods:

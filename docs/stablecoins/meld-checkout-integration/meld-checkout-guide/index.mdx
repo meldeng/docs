@@ -210,6 +210,10 @@ async function mintCheckoutUrl({ customerId, walletAddress, amount }) {
 
 Valid names: `walletAddress`, `destinationCurrencyCode`, `sourceCurrencyCode`, `sourceAmount`, `paymentMethodType`, `countryCode`. Names are case-insensitive, but anything else, including the old `walletAddressLocked` and `lockWalletAddress` forms, fails the request with a `400` rather than being silently dropped.
 
+To offer only one payment method, set it in `prefill.paymentMethodType` and add `paymentMethodType` to `locked`. The customer then can't switch to another method. Use a method that's available for the prefilled country and currencies. If it isn't, Checkout shows "No payment methods available" instead of falling back to another method.
+
+Which providers Checkout shows depends on the providers enabled on your account, not on the URL. Locking a payment method can narrow the providers shown, but it doesn't turn a provider off. To stop offering a provider, contact Meld support.
+
 <Warning>
   Field locking applies to the Meld Checkout interface. If you lock `sourceCurrencyCode`, `destinationCurrencyCode`, or `walletAddress`, the field is also locked in the provider's own widget for the providers that support it. See [White-Label customization → Locking fields](/docs/stablecoins/white-label-api-integration/whitelabel-api-guide/white-label-customization) for the provider list.
 </Warning>

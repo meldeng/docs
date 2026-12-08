@@ -674,6 +674,97 @@
         }
       }
     },
+    "/crypto/session/widget/transactions/{transactionId}": {
+      "post": {
+        "tags": [
+          "Retail Ramp"
+        ],
+        "summary": "Reopen a transaction in the widget to view its status or request a refund",
+        "description": "Creates a widget session that reopens an existing transaction in the provider's widget, where the customer sees its status and, when the provider allows it, requests a refund. Transactions whose provider does not support this are rejected.",
+        "operationId": "/crypto-session-widget-transaction-reopen",
+        "parameters": [
+          {
+            "name": "Meld-Version",
+            "in": "header",
+            "description": "Dated API version to use for this request, e.g. `2026-02-03`.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "example": "2026-02-03"
+            }
+          },
+          {
+            "name": "transactionId",
+            "in": "path",
+            "required": true,
+            "description": "The ID of the Meld transaction to reopen.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Widget created",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/SessionTokenResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Unauthenticated or authenticated with insufficient access",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Invalid credentials",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request : check request values and format",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Server Error. This applies to all 5xx errors, including but not limited to 500, 501, 502, 503, and 504 errors. You should treat all of these errors the same.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "x-mint": {
+          "href": "/api-reference/crypto/retail-ramp/crypto-session-widget-transaction-reopen"
+        }
+      }
+    },
     "/payments/transactions/{id}": {
       "get": {
         "tags": [
@@ -1994,9 +2085,9 @@
                     "countryCode": "CO",
                     "serviceProvider": "DLOCAL",
                     "sourceAmount": 100,
-                    "sourceCurrencyCode": "USDC",
+                    "sourceCurrencyCode": "PYUSD_SOLANA",
                     "fiatPayoutMethod": {
-                      "type": "CO_BANK_TRANSFER",
+                      "type": "PAYOUT_TO_BANK",
                       "owner": "Juan Perez",
                       "details": {
                         "bankIdentifier": {
@@ -2006,7 +2097,11 @@
                         "accountNumber": "1234567890",
                         "bankAccountType": "SAVINGS",
                         "documentType": "NATIONAL_ID",
-                        "documentId": "1020304050"
+                        "documentId": "1020304050",
+                        "beneficiaryAddress": {
+                          "streetLineOne": "Calle 10 # 5-20"
+                        },
+                        "purpose": "FAMILY_SUPPORT"
                       }
                     }
                   }
@@ -2020,9 +2115,10 @@
                     "countryCode": "PE",
                     "serviceProvider": "DLOCAL",
                     "sourceAmount": 100,
-                    "sourceCurrencyCode": "USDC",
+                    "sourceCurrencyCode": "PYUSD_SOLANA",
                     "fiatPayoutMethod": {
-                      "type": "PE_BANK_TRANSFER",
+                      "type": "PAYOUT_TO_BANK",
+                      "owner": "Maria Quispe",
                       "details": {
                         "bankIdentifier": {
                           "type": "NATIONAL_BANK_CODE",
@@ -2031,13 +2127,14 @@
                         "accountNumber": "00219300123456789013",
                         "bankAccountType": "SAVINGS",
                         "documentType": "NATIONAL_ID",
-                        "documentId": "45678901"
+                        "documentId": "45678901",
+                        "purpose": "FAMILY_SUPPORT"
                       }
                     }
                   }
                 },
                 "dominicanRepublicOfframp": {
-                  "summary": "dLocal Dominican Republic, bank named by its Meld code",
+                  "summary": "dLocal Dominican Republic, bank named by its SWIFT BIC",
                   "description": "dominicanRepublicOfframp",
                   "value": {
                     "customerId": "WQ4Cp7mWmkQpjQjxxxxxx",
@@ -2045,18 +2142,20 @@
                     "countryCode": "DO",
                     "serviceProvider": "DLOCAL",
                     "sourceAmount": 100,
-                    "sourceCurrencyCode": "USDC",
+                    "sourceCurrencyCode": "PYUSD_SOLANA",
                     "fiatPayoutMethod": {
                       "type": "PAYOUT_TO_BANK",
+                      "owner": "Ana Martinez",
                       "details": {
                         "bankIdentifier": {
-                          "type": "BANK_DIRECTORY_CODE",
-                          "value": "ASOC_POPULAR"
+                          "type": "SWIFT_BIC",
+                          "value": "BPDODOSX"
                         },
                         "accountNumber": "12345678901",
                         "bankAccountType": "SAVINGS",
                         "documentType": "NATIONAL_ID",
-                        "documentId": "00112345673"
+                        "documentId": "00112345673",
+                        "purpose": "FAMILY_SUPPORT"
                       }
                     }
                   }
@@ -2564,7 +2663,7 @@
           "receivingBankInformation": {
             "type": "object",
             "additionalProperties": {},
-            "description": "Receiving-bank fields. There is no predefined shape. Call `GET /supported/payment-methods/requirements` without a serviceProvider to get requirements for every provider. Optionally filter by serviceProvider. Nested fields are nested objects (Network Partner `parentKey`). Omitted while instructions are pending (empty `serviceProviderDetails`). Also omitted when Network Partner is unavailable, has no matching rows, or the provider is not LIVE; that is not pending \u2014 `serviceProviderDetails` still holds the stored provider coordinates.",
+            "description": "Receiving-bank fields. There is no predefined shape. Call `GET /network-partner/supported/payment-methods/requirements` without a serviceProvider to get requirements for every provider. Optionally filter by serviceProvider. A field published with a dotted key (`beneficiaryAddress.city`) is a nested object. Omitted while instructions are pending (empty `serviceProviderDetails`). Also omitted when Network Partner is unavailable, has no matching rows, or the provider is not LIVE; that is not pending \u2014 `serviceProviderDetails` still holds the stored provider coordinates.",
             "example": {
               "accountNumber": "1234567890",
               "routingNumber": "021000021"
@@ -4822,7 +4921,7 @@
             "$ref": "#/components/schemas/PaymentMethodResponseDetails"
           }
         ],
-        "description": "Bank-transfer response (ACH, WIRE, FPS, SEPA, PIX, MOBILE_MONEY). There is no predefined field set. Call `GET /supported/payment-methods/requirements` without a serviceProvider to get requirements for every provider. Optionally filter by serviceProvider. Nested fields are nested objects."
+        "description": "Bank-transfer response (ACH, WIRE, FPS, SEPA, PIX, MOBILE_MONEY). There is no predefined field set. Call `GET /network-partner/supported/payment-methods/requirements` without a serviceProvider to get requirements for every provider. Optionally filter by serviceProvider. Nested fields are nested objects."
       },
       "CardOrder": {
         "allOf": [
@@ -4952,7 +5051,7 @@
             ]
           },
           "paymentMethodResponseDetails": {
-            "description": "Method-specific response payload. Card and wallet methods keep a fixed typed shape. Bank-transfer methods have no predefined fields. Call `GET /supported/payment-methods/requirements` without a serviceProvider to get requirements for every provider. Optionally filter by serviceProvider.",
+            "description": "Method-specific response payload. Card and wallet methods keep a fixed typed shape. Bank-transfer methods have no predefined fields. Call `GET /network-partner/supported/payment-methods/requirements` without a serviceProvider to get requirements for every provider. Optionally filter by serviceProvider.",
             "oneOf": [
               {
                 "title": "BankTransferOrder",
@@ -5613,7 +5712,7 @@
           },
           "paymentMethodType": {
             "type": "string",
-            "description": "Canonical Network Partner payment-method code. Not a closed set - eligibility for the requested provider, country and currency pair is resolved against the Network Partner catalog at order creation. Call `GET /supported/payment-methods/requirements` without a serviceProvider to get requirements for every provider. Optionally filter by serviceProvider.",
+            "description": "Canonical Network Partner payment-method code. Not a closed set - eligibility for the requested provider, country and currency pair is resolved against the Network Partner catalog at order creation. Call `GET /network-partner/supported/payment-methods/requirements` without a serviceProvider to get requirements for every provider. Optionally filter by serviceProvider.",
             "example": "ACH",
             "minLength": 1
           },
@@ -5725,18 +5824,98 @@
         "properties": {
           "details": {
             "type": "object",
-            "additionalProperties": {},
-            "description": "Payout fields. There is no predefined shape. Call `GET /supported/payment-methods/requirements` without a serviceProvider to get requirements for every provider. Optionally filter by serviceProvider. Send each published `key` that is not `derived`; Meld fills the derived ones. Name the bank with `bankIdentifier`, using a value from `GET /banks`: `{\"type\":\"BANK_DIRECTORY_CODE\",\"value\":\"BANCOLOMBIA\"}` (the Meld `code`), `{\"type\":\"NATIONAL_BANK_CODE\",\"value\":\"007\"}` (the `nationalCode`, such as Colombia's ACH code; leading zeros ignored) or `{\"type\":\"SWIFT_BIC\",\"value\":\"COLOCOBM\"}` (the `swiftBic`, 8 or 11 characters). Never send `bankCode`: it is the provider's code, which Meld fills from the identifier, and sending it returns `BENEFICIARY_DETAILS_INVALID`. An identifier that names no bank the provider maps returns `BANK_NOT_RESOLVED`. Nested fields are nested objects (Network Partner `parentKey`), not dotted keys. Required keys are validated before any provider call.",
+            "description": "Payout fields. The keys a payout needs depend on the country, the payment method and the provider. Call `GET /network-partner/supported/payment-methods/requirements` for the keys a country and payment method need. Without a `serviceProvider` it returns every provider's requirements; filter by `serviceProvider` for one provider's. Send each published `key` that is not `derived`; Meld fills the derived ones. Required keys are checked before any provider call: a missing or invalid one returns `BENEFICIARY_DETAILS_INVALID`.\n\nWhen Meld holds a value for a key on your account, the requirements mark that key `derived`, and sending it returns `BENEFICIARY_DETAILS_INVALID`. Contact Meld support to change the value.\n\nThe properties below are the keys bank payouts use most. Any other published key is accepted too.\n\n- When the requirements list `bankIdentifier`, name the bank with it. Never send `bankCode`: it is the provider's code, which Meld fills from the identifier. Sending it, alone or with `bankIdentifier`, returns `BENEFICIARY_DETAILS_INVALID`.\n- A nested field is published with a dotted key (`beneficiaryAddress.city`) and sent as a nested object. Sent under the dotted key itself, it returns `BENEFICIARY_DETAILS_INVALID`.",
+            "properties": {
+              "bankIdentifier": {
+                "description": "Names the beneficiary's bank. `GET /network-partner/banks?countryCode=CO` lists the banks you can name in a country, each with its Meld `code` and, where the bank has them, its `nationalCode` and `swiftBic`. Send one of them.\n\nAn unknown `type`, a blank `value`, or an identifier that names no bank the provider can pay out to returns `BANK_NOT_RESOLVED`, and no order is created. So does a payment method that needs a bank when `bankIdentifier` is missing, or a country the provider has no bank list for.",
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/BankIdentifier"
+                  }
+                ]
+              },
+              "accountNumber": {
+                "type": "string",
+                "description": "The bank account number, without spaces or dashes.",
+                "example": "1234567890"
+              },
+              "bankAccountType": {
+                "type": "string",
+                "description": "Whether the bank account is a checking or a savings account, such as `CHECKING` or `SAVINGS`. The requirements endpoint's `allowedValues` lists the types the country accepts.",
+                "example": "SAVINGS"
+              },
+              "documentType": {
+                "type": "string",
+                "description": "The kind of identity document `documentId` comes from. Send Meld's value, such as `NATIONAL_ID`, `TAX_ID`, `PASSPORT` or `FOREIGN_RESIDENT_ID`, not the country's own code: Meld translates it for the provider. The requirements endpoint's `allowedValues` lists the types accepted for the country and holder type.",
+                "example": "NATIONAL_ID"
+              },
+              "documentId": {
+                "type": "string",
+                "description": "The number on the identity document that `documentType` names.",
+                "example": "1020304050"
+              },
+              "purpose": {
+                "type": "string",
+                "description": "Why the payment is being sent, such as `FAMILY_SUPPORT`, `EDUCATION` or `GOODS`. The requirements endpoint's `allowedValues` lists the values the corridor accepts. Send it when the requirements list it and don't mark it `derived`.",
+                "example": "FAMILY_SUPPORT"
+              },
+              "taxId": {
+                "type": "string",
+                "description": "Tax identification number, such as Colombia's NIT or Peru's RUC."
+              },
+              "iban": {
+                "type": "string",
+                "description": "International Bank Account Number, without spaces."
+              },
+              "phoneNumber": {
+                "type": "string",
+                "description": "Phone number in E.164 format: a plus sign, the country code and the number, with no spaces.",
+                "example": "+573001234567"
+              },
+              "beneficiaryAddress": {
+                "type": "object",
+                "description": "The beneficiary's address.",
+                "properties": {
+                  "streetLineOne": {
+                    "type": "string",
+                    "description": "First line of the street address."
+                  },
+                  "streetLineTwo": {
+                    "type": "string",
+                    "description": "Second line of the street address, such as an apartment or suite."
+                  },
+                  "city": {
+                    "type": "string",
+                    "description": "City or town."
+                  },
+                  "state": {
+                    "type": "string",
+                    "description": "State, province or region."
+                  },
+                  "postalCode": {
+                    "type": "string",
+                    "description": "Postal or ZIP code."
+                  },
+                  "country": {
+                    "type": "string",
+                    "description": "Two-letter ISO 3166-1 country code, such as CO."
+                  }
+                }
+              }
+            },
+            "additionalProperties": true,
             "example": {
               "bankIdentifier": {
                 "type": "BANK_DIRECTORY_CODE",
-                "value": "ASOC_POPULAR"
+                "value": "BANCOLOMBIA"
               },
               "accountNumber": "1234567890",
+              "bankAccountType": "SAVINGS",
               "documentType": "NATIONAL_ID",
+              "documentId": "1020304050",
+              "purpose": "FAMILY_SUPPORT",
               "beneficiaryAddress": {
-                "city": "Santo Domingo",
-                "country": "DO"
+                "streetLineOne": "Calle 10 # 5-20"
               }
             }
           },
@@ -5747,7 +5926,7 @@
           },
           "type": {
             "type": "string",
-            "description": "Canonical Network Partner payment-method code for the payout rail. Not a closed set \u2014 eligibility for the requested provider, country and currency is resolved against the Network Partner catalog at order creation, and the code does not define the fields inside `details` \u2014 those come from `GET /supported/payment-methods/requirements`.",
+            "description": "Canonical Network Partner payment-method code for the payout rail. Not a closed set \u2014 eligibility for the requested provider, country and currency is resolved against the Network Partner catalog at order creation, and the code does not define the fields inside `details` \u2014 those come from `GET /network-partner/supported/payment-methods/requirements`.",
             "example": "ACH",
             "minLength": 1
           }
@@ -5799,7 +5978,7 @@
             "description": "Optional external identifier for the sub-account customer this transaction belongs to. Used for tracking when multiple businesses operate under one Meld account. A sub-account customer must be created first before it can be referenced."
           },
           "fiatPayoutMethod": {
-            "description": "Payout destination. `details` has no fixed schema. Call `GET /supported/payment-methods/requirements` without a serviceProvider to get requirements for every provider. Optionally filter by serviceProvider.",
+            "description": "Payout destination: the payout rail (`type`), the account holder (`owner`) and the payout fields (`details`). The keys inside `details` depend on the corridor. Call `GET /network-partner/supported/payment-methods/requirements` for the keys a country and payment method need. Without a `serviceProvider` it returns every provider's requirements; filter by `serviceProvider` for one provider's.",
             "allOf": [
               {
                 "$ref": "#/components/schemas/FiatPayoutMethod"
@@ -8818,6 +8997,7 @@
               "KRYPTONIM",
               "KOYWE",
               "MERCURYO",
+              "MONEYGRAM",
               "ONMETA",
               "ONRAMPMONEY",
               "PAYBIS",
@@ -8937,6 +9117,7 @@
               "KRYPTONIM",
               "KOYWE",
               "MERCURYO",
+              "MONEYGRAM",
               "ONMETA",
               "ONRAMPMONEY",
               "PAYBIS",
@@ -9036,6 +9217,7 @@
               "KRYPTONIM",
               "KOYWE",
               "MERCURYO",
+              "MONEYGRAM",
               "ONMETA",
               "ONRAMPMONEY",
               "PAYBIS",
@@ -9155,6 +9337,7 @@
               "KRYPTONIM",
               "KOYWE",
               "MERCURYO",
+              "MONEYGRAM",
               "ONMETA",
               "ONRAMPMONEY",
               "PAYBIS",
@@ -9896,6 +10079,31 @@
           "rampScore": {
             "type": "number",
             "description": "A numerical score representing the expectation a Customer will convert (Ramp score). Read more about this feature [here](https://docs.meld.io/docs/conversion-routing)."
+          }
+        }
+      },
+      "BankIdentifier": {
+        "type": "object",
+        "description": "Names the beneficiary's bank. `GET /network-partner/banks?countryCode=CO` lists the banks you can name in a country, each with its Meld `code` and, where the bank has them, its `nationalCode` and `swiftBic`. Send one of them.\n\nAn unknown `type`, a blank `value`, or an identifier that names no bank the provider can pay out to returns `BANK_NOT_RESOLVED`, and no order is created. So does a payment method that needs a bank when `bankIdentifier` is missing, or a country the provider has no bank list for.",
+        "required": [
+          "type",
+          "value"
+        ],
+        "properties": {
+          "type": {
+            "type": "string",
+            "description": "Which identifier `value` holds:\n\n- `BANK_DIRECTORY_CODE`: the bank's Meld `code`, such as `BANCOLOMBIA`.\n- `NATIONAL_BANK_CODE`: the bank's `nationalCode`, its code in the country's clearing scheme, such as Colombia's ACH code or the first three digits of a Peruvian CCI. Leading zeros are ignored.\n- `SWIFT_BIC`: the bank's `swiftBic`, 8 or 11 characters, for a bank in the order's country.\n\nA bank with no `nationalCode` or `swiftBic` can be named only by its `code`.",
+            "enum": [
+              "BANK_DIRECTORY_CODE",
+              "NATIONAL_BANK_CODE",
+              "SWIFT_BIC"
+            ],
+            "example": "BANK_DIRECTORY_CODE"
+          },
+          "value": {
+            "type": "string",
+            "description": "The bank's `code`, `nationalCode` or `swiftBic`, matching `type`.",
+            "example": "BANCOLOMBIA"
           }
         }
       }

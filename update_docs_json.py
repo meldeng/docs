@@ -18,7 +18,6 @@ PUBLIC_SERVICES = [
     "banklinking",
     "payments",
     "customer",
-    "serviceproviders",
     "webhooks",
     "beta",
 ]
@@ -36,7 +35,6 @@ TAB_LABELS = {
     "banklinking": "Bank Linking",
     "payments": "Payments",
     "customer": "Customer",
-    "serviceproviders": "Service Providers",
     "webhooks": "Webhooks",
     "beta": "Beta",
     "networkpartner": "Network Partners",
@@ -47,7 +45,6 @@ SERVICE_ROUTE_SEGMENTS = {
     "banklinking": "bank-linking",
     "payments": "payments",
     "customer": "customer",
-    "serviceproviders": "service-providers",
     "webhooks": "webhooks",
     "beta": "beta",
     "networkpartner": "network-partners",

@@ -38,45 +38,6 @@ def get_service(event):
 
 
 '''
-Retreive the Service Provider Properties from Meld's SPP API to generate the sorted lists of
-service providers, and Payment Method's type & subtype.  These are then used to replace components'
-values that contain all the properties existing in the code, but we want so show only properties the
-firm is formally supporting.  (i.e. Circle (crypto) or Gift Cards)
-
-:return: Return sorted lists for a) service providers, b) paymentMethod Types & c) paymentMethod Subtypes
-'''
-def get_service_providers_properties(env):
-    url = f"https://api-{env}.meld.io/service-providers/properties"
-
-    response = requests.get( url=url )
-
-    if response.status_code == 200:
-        print(f"SUCCESS: retrieved Meld SPP's payment methods.")
-        serviceProviders = []
-        Type = {}
-        SubType = {}
-        Types = []
-        SubTypes = []
-
-        service_providers = response.json()
-        for sp in service_providers:
-            serviceProviders.append( sp['serviceProvider'] )
-
-            for payMeth in sp['paymentMethods']:
-                Type[ payMeth['type'] ] = True
-                SubType[ payMeth['subtype'] ] = True
-
-        Types = list( Type.keys() )
-        SubTypes = list( SubType.keys() )
-
-    else:
-        print(f"ERROR: retrieving Meld SPP's payment methods| Code: {response.status_code}|{response.text}")
-        sys.exit()
-
-    return serviceProviders.sort(), Types.sort(), SubTypes.sort()
-
-
-'''
 Get the necessary config values based on which CodePipeline has invoked this
 Lambda function.
 
