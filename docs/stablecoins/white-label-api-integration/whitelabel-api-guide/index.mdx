@@ -571,9 +571,15 @@ curl 'https://api-sb.meld.io/network-partner/supported/routes/CRYPTO_OFFRAMP/US/
       **Always send `sessionData.clientIpAddress`.** Pass the end user's public IP (not your server's). Both IPv4 and IPv6 are accepted. Some ramp providers reject or fail sessions without it because they use it for geo and fraud checks; sending it by default keeps the widest set of providers routable.
 
       If you don't already track the user's IP, resolve it client-side with a free lookup like [`https://api.ipify.org`](https://api.ipify.org) (or an equivalent paid service) and forward it to your backend before creating the session.
+
+      The Meld-hosted page opens only from the IP you send. `widgetUrl` is always that page, and `serviceProviderWidgetUrl` is for some providers.
+
+      - Read the IP in the browser or webview that will open the link, right before you create the session. A private address (such as `192.168.x.x`) or the `203.0.113.42` placeholder above doesn't match the user's IP, so the link shows the network error below.
+      - **"This link doesn't work on your current network"**: the user's IP changed, for example a VPN turned on or off, or Wi-Fi switched to mobile data. The user can return to their original network and tap **Try again**, or you can create a new session with their current IP.
+      - **"This payment link isn't valid"**: `clientIpAddress` isn't a valid IP address. Create a new session with a valid one.
     </Note>
 
-    The response returns `serviceProviderWidgetUrl` (preferred — the provider's hosted checkout), `widgetUrl` (Meld-hosted fallback), `token`, `id`, and `externalSessionId`.
+    The response returns `serviceProviderWidgetUrl` (preferred — usually the provider's hosted checkout), `widgetUrl` (Meld-hosted fallback), `token`, `id`, and `externalSessionId`.
   </Step>
   <Step title="Launch the provider UI and track the result">
     Open `serviceProviderWidgetUrl` (popup or new tab on desktop; redirect on mobile). The provider runs its own KYC and collects payment. Completion is signaled by your `redirectUrl` and/or `postMessage`, but authoritative status comes from webhooks. See [Launch provider UI](#launch-the-provider-ui) and [Track the transaction](#track-the-transaction).
@@ -677,7 +683,7 @@ curl 'https://api-sb.meld.io/network-partner/supported/routes/CRYPTO_OFFRAMP/US/
       }'
     ```
 
-    Send `sessionData.clientIpAddress` here for the same reason as on-ramp — some providers require the end user's IP for geo and fraud checks (see the on-ramp [note](#on-ramp-flow-buy)).
+    Send `sessionData.clientIpAddress` here too. Some providers require it for geo and fraud checks, and the Meld-hosted page opens only from that IP (see the on-ramp [note](#on-ramp-flow-buy)).
 
     Open `serviceProviderWidgetUrl`; the provider collects payout-bank details and runs KYC. After the widget completes, fetch the transaction (or look it up by your `externalSessionId`) and read the **deposit address** from `cryptoDetails.destinationWalletAddress` (`offrampDestinationWalletAddress` on API versions before `2025-03-04`):
 
@@ -742,7 +748,7 @@ function rankQuotesByMeldScore(quotes) {
 When the session is created, open the provider's payment UI in a webview, new tab, or redirect.
 
 <Note>
-  `widgetUrl` returns a Meld URL that iframes the provider's URL (or full-redirects for providers that block iframing). `serviceProviderWidgetUrl` returns the provider's URL directly. You can launch either; we recommend `serviceProviderWidgetUrl`. The only difference between buy and sell is the `sessionType` you sent when creating the session.
+  `widgetUrl` returns a Meld-hosted page that iframes the provider's URL (or full-redirects for providers that block iframing). `serviceProviderWidgetUrl` usually returns the provider's URL; for some providers it returns that same page. You can launch either; we recommend `serviceProviderWidgetUrl`. The only difference between buy and sell is the `sessionType` you sent when creating the session.
 </Note>
 
 <Tabs>
