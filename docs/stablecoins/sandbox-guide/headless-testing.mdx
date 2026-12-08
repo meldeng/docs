@@ -29,7 +29,7 @@ You can take these orders to a final status in sandbox:
 - The provider you are testing enabled on your sandbox account
 - A unique `externalOrderId` for each order
 - A webhook endpoint reachable from the internet, configured in the dashboard
-- A test customer with an email. For Banxa and Mercuryo, also KYC-approved: for Banxa, start KYC with `BANXA` in `targetServiceProviders` and `Meld-Version: 2026-11-01`; for both, complete it as in [KYC Testing](/docs/stablecoins/sandbox-guide/kyc-testing#complete-the-sumsub-check-in-sandbox). Stripe and Coinbase need no Unified KYC. With [Level 1](/docs/stablecoins/unified-kyc/kyc-levels) on for your account, Stripe needs it at Level 1. For other providers, a `403 KYC_NOT_COMPLETED` means the provider can't take the customer yet: see [KYC Testing](/docs/stablecoins/sandbox-guide/kyc-testing)
+- A test customer with an email. For Yellow Card, also a first and last name: see [Yellow Card](#yellow-card). For Banxa and Mercuryo, also KYC-approved: for Banxa, start KYC with `BANXA` in `targetServiceProviders` and `Meld-Version: 2026-11-01`; for both, complete it as in [KYC Testing](/docs/stablecoins/sandbox-guide/kyc-testing#complete-the-sumsub-check-in-sandbox). Stripe and Coinbase need no Unified KYC. With [Level 1](/docs/stablecoins/unified-kyc/kyc-levels) on for your account, Stripe needs it at Level 1. For other providers, a `403 KYC_NOT_COMPLETED` means the provider can't take the customer yet: see [KYC Testing](/docs/stablecoins/sandbox-guide/kyc-testing)
 
 In the examples, replace `<YOUR_API_KEY>` with your sandbox API key and `<CUSTOMER_ID>` with your test customer's `id`.
 
@@ -373,7 +373,7 @@ Then [simulate the payment](#simulate-a-payment-or-deposit) and [check the trans
 
 ### Yellow Card
 
-Choose the outcome with the last 10 digits of `fiatPayoutMethod.details.phoneNumber`. For a refund, also create the test customer with `name.lastName` set to `RefundSuccess`. The payout's own `lastName` doesn't change the outcome.
+Choose the outcome with the last 10 digits of `fiatPayoutMethod.details.phoneNumber`. For a refund, create a second test customer with `name.lastName` set to `RefundSuccess`. The payout's own `lastName` doesn't change the outcome.
 
 | Outcome | `fiatPayoutMethod.details.phoneNumber` | Customer's `name.lastName` | Order status |
 | --- | --- | --- | --- |
@@ -381,9 +381,45 @@ Choose the outcome with the last 10 digits of `fiatPayoutMethod.details.phoneNum
 | Failure | `+2540000000000` | Any except `RefundSuccess` | `FAILED` |
 | Refund | `+2540000000000` | `RefundSuccess` | `REFUNDED` |
 
-Give the customer an email address. Without one, the order is refused with `400 CUSTOMER_EMAIL_REQUIRED`.
+Before the first order, the test customer needs:
 
-Before your first Yellow Card order, contact Meld support to link your test customer to Yellow Card. Until it is linked, the order is refused with `404 NOT_FOUND` and the message `ServiceProviderCustomer not found`.
+- A first and last name in `name`. Without a name, the order is refused with `400 CUSTOMER_NAME_REQUIRED`.
+- An email address. Without one, the order is refused with `400 CUSTOMER_EMAIL_REQUIRED`.
+- A link to Yellow Card. Without it, the order is refused with `404 NOT_FOUND` and the message `ServiceProviderCustomer not found`.
+
+Link each test customer once, including your `RefundSuccess` customer. Set `id` to your own reference for the customer:
+
+```bash
+curl -s -X POST "https://api-sb.meld.io/accounts/customers/<CUSTOMER_ID>/service-providers" \
+  -H "Authorization: BASIC <YOUR_API_KEY>" \
+  -H "Content-Type: application/json" \
+  -d '{ "serviceProvider": "YELLOWCARD", "id": "my-customer-001" }'
+```
+
+**Expected:** `200` with `serviceProvider: YELLOWCARD`. If the customer is already linked, the call is refused with `400 BAD_REQUEST`.
+
+To quote, pass `integrationMode=HEADLESS` and send `Meld-Version: 2026-05-01` or later. If either is missing, no Yellow Card quote comes back and the request fails with `400 NO_VALID_QUOTES`.
+
+```bash
+curl -s -X POST "https://api-sb.meld.io/payments/crypto/quote?integrationMode=HEADLESS" \
+  -H "Authorization: BASIC <YOUR_API_KEY>" \
+  -H "Meld-Version: 2026-05-01" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "serviceProviders": ["YELLOWCARD"],
+    "sourceCurrencyCode": "USDT_TRON",
+    "destinationCurrencyCode": "KES",
+    "sourceAmount": 10,
+    "countryCode": "KE",
+    "paymentMethodType": "MOBILE_MONEY"
+  }'
+```
+
+**Expected:** `200` with a `YELLOWCARD` quote whose `integrationMode` is `HEADLESS`. If you get `408 QUOTE_TIMEOUT`, Yellow Card's sandbox was slow to answer: send the request again.
+
+To quote by payout amount, use `POST /payments/partner/quote` with `destinationAmount`. This endpoint is enabled per account: contact Meld support. Until then, it is refused with `403 FORBIDDEN`.
+
+Create the order:
 
 ```bash
 curl -s -X POST "https://api-sb.meld.io/crypto/order/headless/offramp" \
@@ -410,23 +446,6 @@ curl -s -X POST "https://api-sb.meld.io/crypto/order/headless/offramp" \
 ```
 
 **Expected:** `201` with `status: AWAITING_DEPOSIT`. You don't need to send crypto: the order reaches its final status within seconds. [Check the result](#verify-the-result).
-
-To get a quote first, send the corridor to `POST /payments/partner/quote` with the payout amount in `destinationAmount`. This endpoint refuses `sourceAmount` with `400 BAD_REQUEST`.
-
-```bash
-curl -s -X POST "https://api-sb.meld.io/payments/partner/quote" \
-  -H "Authorization: BASIC <YOUR_API_KEY>" \
-  -H "Content-Type: application/json" \
-  -d '{
-    "serviceProviders": ["YELLOWCARD"],
-    "sourceCurrencyCode": "USDT_TRON",
-    "destinationCurrencyCode": "KES",
-    "destinationAmount": 1000,
-    "countryCode": "KE"
-  }'
-```
-
-**Expected:** `200` with a `YELLOWCARD` quote. If you get `408 QUOTE_TIMEOUT`, Yellow Card's sandbox was slow to answer: send the request again.
 
 ### dLocal
 
