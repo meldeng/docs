@@ -188,7 +188,7 @@ async function mintCheckoutUrl({ customerId, walletAddress, amount }) {
 | `destinationCurrencyCode` | Upper case, no whitespace, e.g. `ETH`, `USDC_BASE` | Yes |
 | `sourceAmount` | Number. Fiat for a `BUY`, crypto for a `SELL` | Yes |
 | `paymentMethodType` | Upper case letters, digits, underscores, e.g. `CARD` | Yes |
-| `walletAddress` | 10–100 characters, no whitespace | Yes |
+| `walletAddress` | 10–128 characters, no whitespace | Yes |
 | `walletTag` | Tag or memo for chains that need one (XRP, XLM, HBAR, and so on) | No |
 
 <Note>
