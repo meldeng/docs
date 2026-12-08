@@ -145,13 +145,16 @@ Here is an example of the corresponding call to [`/widget`](/api-reference/crypt
     "sourceCurrencyCode": "ETH",
     "sourceAmount": "0.01",
     "destinationCurrencyCode": "USD",
-    "serviceProvider": "TRANSAK"
+    "serviceProvider": "TRANSAK",
+    "clientIpAddress": "203.0.113.42"
   },
   "sessionType": "SELL",
   "externalCustomerId": "customer1",
   "externalSessionId": "sellsession1"
 }
 ```
+
+Replace `203.0.113.42` with the end user's public IP, not your server's. Send one IPv4 or IPv6 address with no port, not a comma-separated list such as a full `X-Forwarded-For` header. A launch URL from the response may not load from a different public IP, for example after the user switches from Wi-Fi to mobile data. See the `clientIpAddress` note in the "Create the widget session" step of [On-ramp flow (buy)](/docs/stablecoins/white-label-api-integration/whitelabel-api-guide#on-ramp-flow-buy).
 
 ```json Response
 {

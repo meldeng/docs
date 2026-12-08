@@ -215,15 +215,23 @@ Create a test transaction without using real money.
 
 ### Request
 
+Nest the session fields in `sessionData` and set `sessionType` to `BUY`. Here `sourceAmount` is a string, unlike in the quote request.
+
+Replace `203.0.113.42` with the public IP of the browser you'll test in, not a local address like `127.0.0.1` or `192.168.x.x`. To find it, open [`https://api.ipify.org`](https://api.ipify.org) in that browser. Send one IPv4 or IPv6 address with no port. A launch URL opened from a different public IP may not load.
+
 ```json
 {
-  "countryCode": "US",
-  "sourceCurrencyCode": "USD",
-  "destinationCurrencyCode": "BTC",
-  "paymentMethodType": "CREDIT_DEBIT_CARD",
-  "sourceAmount": 100,
-  "serviceProvider": "TRANSAK",
-  "walletAddress": "bc1qxy2kgdygjrsqtzq2n0yrf2493p83kkfjhx0wlh"
+  "sessionType": "BUY",
+  "sessionData": {
+    "countryCode": "US",
+    "sourceCurrencyCode": "USD",
+    "destinationCurrencyCode": "BTC",
+    "paymentMethodType": "CREDIT_DEBIT_CARD",
+    "sourceAmount": "100",
+    "serviceProvider": "TRANSAK",
+    "walletAddress": "bc1qxy2kgdygjrsqtzq2n0yrf2493p83kkfjhx0wlh",
+    "clientIpAddress": "203.0.113.42"
+  }
 }
 ```
 
@@ -231,8 +239,9 @@ Create a test transaction without using real money.
 
 ```json
 {
-  "id": "ses_01HEXAMPLEID",
-  "widgetUrl": "https://global-stg.transak.com/?apiKey=...&sessionId=...",
+  "id": "WePjVaT4iBHPpqW49F419x",
+  "widgetUrl": "https://sb.meldcrypto.com?token=eyJhbGciOi...",
+  "serviceProviderWidgetUrl": "https://global-stg.transak.com/?apiKey=...&sessionId=...",
   "token": "eyJhbGciOi..."
 }
 ```

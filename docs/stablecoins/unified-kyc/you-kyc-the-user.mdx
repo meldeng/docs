@@ -338,7 +338,7 @@ If `payload.status` is `REJECTED`, the user failed KYC. They may retry submit wi
 
 ## Step 5: Initiate a transaction
 
-Pass Meld the `customerId` of the user when you call `POST /crypto/session/widget`. Make sure to include the param `"bypassKyc": true`, which tells Meld to look up that customer's KYC information and forward it to the onramp.
+Pass Meld the `customerId` of the customer you created above when you call `POST /crypto/session/widget`. Make sure to include the param `"bypassKyc": true`, which tells Meld to look up that customer's KYC information and forward it to the onramp.
 
 #### Request
 
@@ -350,13 +350,16 @@ Pass Meld the `customerId` of the user when you call `POST /crypto/session/widge
     "serviceProvider": "MERCURYO",
     "sourceAmount": "100",
     "sourceCurrencyCode": "USD",
-    "walletAddress": "1EEo4ioA4spdJ2ZxiSQ1hWsp3Ve81ZRZ2F"
+    "walletAddress": "1EEo4ioA4spdJ2ZxiSQ1hWsp3Ve81ZRZ2F",
+    "clientIpAddress": "203.0.113.42"
   },
   "sessionType": "BUY",
   "bypassKyc": true,
-  "customerId": "WmYumpKThCLWdgdK4fu2oh"        // should be the same as the customer created above
+  "customerId": "WmYumpKThCLWdgdK4fu2oh"
 }
 ```
+
+Replace `203.0.113.42` with the end user's public IP, not your server's. Send one IPv4 or IPv6 address with no port, not a comma-separated list such as a full `X-Forwarded-For` header. A launch URL from the response may not load from a different public IP, for example after the user switches from Wi-Fi to mobile data. See the `clientIpAddress` note in the "Create the widget session" step of [On-ramp flow (buy)](/docs/stablecoins/white-label-api-integration/whitelabel-api-guide#on-ramp-flow-buy).
 
 #### Response
 

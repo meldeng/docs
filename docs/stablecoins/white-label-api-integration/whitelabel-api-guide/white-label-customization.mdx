@@ -36,6 +36,7 @@ Here's a sample buy request with both the token and wallet address fields locked
 
 ```json
 {
+    "sessionType": "BUY",
     "sessionData": {
         "walletAddress": "2N3oefVeg6stiTb5Kh3ozCSkaqmx91FDbsm",
         "countryCode": "US",
@@ -43,12 +44,15 @@ Here's a sample buy request with both the token and wallet address fields locked
         "sourceAmount": "100",
         "destinationCurrencyCode": "USDC",
         "serviceProvider": "TRANSAK",
+        "clientIpAddress": "203.0.113.42",
         "lockFields": ["destinationCurrencyCode","walletAddress"]
     },
     "externalCustomerId": "test1",
     "externalSessionId": "test1"
 }
 ```
+
+Replace `203.0.113.42` with the end user's public IP, not your server's. Send one IPv4 or IPv6 address with no port, not a comma-separated list such as a full `X-Forwarded-For` header. A launch URL from the response may not load from a different public IP, for example after the user switches from Wi-Fi to mobile data. See the `clientIpAddress` note in the "Create the widget session" step of [On-ramp flow (buy)](/docs/stablecoins/white-label-api-integration/whitelabel-api-guide#on-ramp-flow-buy).
 
 <br />
 

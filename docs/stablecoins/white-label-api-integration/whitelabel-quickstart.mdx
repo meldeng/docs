@@ -182,6 +182,7 @@ curl -X POST https://api-sb.meld.io/crypto/session/widget \
       "paymentMethodType": "CREDIT_DEBIT_CARD",
       "serviceProvider": "TRANSAK",
       "walletAddress": "0xd72cc3468979360e31bc83b84f0887deccfd81d5",
+      "clientIpAddress": "203.0.113.42",
       "redirectUrl": "https://example.com/return"
     },
     "externalCustomerId": "testCustomer",
@@ -200,6 +201,7 @@ curl -X POST https://api-sb.meld.io/crypto/session/widget \
     "paymentMethodType": "CREDIT_DEBIT_CARD",
     "serviceProvider": "TRANSAK",
     "walletAddress": "0xd72cc3468979360e31bc83b84f0887deccfd81d5",
+    "clientIpAddress": "203.0.113.42",
     "redirectUrl": "https://example.com/return"
   },
   "externalCustomerId": "testCustomer",
@@ -207,6 +209,8 @@ curl -X POST https://api-sb.meld.io/crypto/session/widget \
 }
 ```
 </CodeGroup>
+
+Replace `203.0.113.42` with the end user's public IP, not your server's. While you test, that's the public IP of the browser you'll open the launch URL in. Send one IPv4 or IPv6 address with no port, not a comma-separated list such as a full `X-Forwarded-For` header. Some providers need it for geo and fraud checks. A launch URL opened from a different public IP may not load. See the `clientIpAddress` note in the "Create the widget session" step of [On-ramp flow (buy)](/docs/stablecoins/white-label-api-integration/whitelabel-api-guide#on-ramp-flow-buy).
 
 The response carries the launch URLs. Prefer `serviceProviderWidgetUrl` (the provider's hosted checkout); `widgetUrl` is a Meld-hosted fallback.
 
@@ -216,8 +220,8 @@ The response carries the launch URLs. Prefer `serviceProviderWidgetUrl` (the pro
   "externalSessionId": "testSession",
   "externalCustomerId": "testCustomer",
   "customerId": "WePZCYZjAK97cJWokfH3Jc",
-  "widgetUrl": "https://meldcrypto.com?token=eyJhbGciOi...",
-  "serviceProviderWidgetUrl": "https://transak.com?apiKey=1234&sessionId=eyJhbGciOi...",
+  "widgetUrl": "https://sb.meldcrypto.com?token=eyJhbGciOi...",
+  "serviceProviderWidgetUrl": "https://global-stg.transak.com?apiKey=1234&sessionId=eyJhbGciOi...",
   "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
 }
 ```
@@ -367,6 +371,7 @@ curl -X POST https://api-sb.meld.io/crypto/session/widget \
       "paymentMethodType": "ACH",
       "serviceProvider": "TRANSAK",
       "walletAddress": "0xd72cc3468979360e31bc83b84f0887deccfd81d5",
+      "clientIpAddress": "203.0.113.42",
       "redirectUrl": "https://example.com/return"
     },
     "externalCustomerId": "testCustomer",
@@ -385,6 +390,7 @@ curl -X POST https://api-sb.meld.io/crypto/session/widget \
     "paymentMethodType": "ACH",
     "serviceProvider": "TRANSAK",
     "walletAddress": "0xd72cc3468979360e31bc83b84f0887deccfd81d5",
+    "clientIpAddress": "203.0.113.42",
     "redirectUrl": "https://example.com/return"
   },
   "externalCustomerId": "testCustomer",
@@ -392,6 +398,8 @@ curl -X POST https://api-sb.meld.io/crypto/session/widget \
 }
 ```
 </CodeGroup>
+
+As on a buy, set `clientIpAddress` to the end user's public IP.
 
 The response shape matches the buy flow — prefer `serviceProviderWidgetUrl`.
 
