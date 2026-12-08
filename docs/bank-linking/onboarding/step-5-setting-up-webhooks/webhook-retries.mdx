@@ -2,7 +2,7 @@
 title: "Webhooks Retries"
 ---
 
-If we do not receive a 200 response or it takes longer than 10 seconds to get a response when sending a webhook event, we will attempt to send it again. The first attempt will happen about one minute later. The period between attempts will double each time until we get to an hour between attempts. Then attempts will continue every hour for up to three days.
+If we do not receive a 200 response or it takes longer than 10 seconds to get a response when sending a webhook event, we will attempt to send it again. The first attempt will happen about one minute later. The period between attempts will double each time until we get to an hour between attempts. Then attempts will continue every hour, for up to 29 retries in total (about 24 hours after the first failure). After the last retry, we stop sending that event.
 
 A retried event will include two headers:
 
