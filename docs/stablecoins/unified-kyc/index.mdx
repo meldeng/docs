@@ -6,6 +6,10 @@ hidden: true
 
 This section is for developers who want to KYC their users once and reuse that verification across multiple onramps. Meld's Unified KYC lets a user complete KYC a single time and then transact through any supported onramp without re-verifying — improving conversion and reducing friction.
 
+<Note>
+You can test Unified KYC in sandbox. In production, Meld turns it on for your account only once it's part of your agreement with Meld, so confirm with your Meld sales contact before you build your production flow on it.
+</Note>
+
 There are 3 flows within Unified KYC:
 
 1. [**Meld KYCes the user:**](/docs/stablecoins/unified-kyc/meld-kyces-the-user) You call Meld's API to get back a KYC link and launch it from your UI; Meld handles the rest. **This is the best flow from a user experience standpoint**, as Meld will ensure it collects all KYC data required by the downstream onramps.
