@@ -35,6 +35,8 @@ as a failure of its HTTP status class rather than an error in itself.
 | `ACCOUNT_OFFRAMP_NOT_ENABLED` | 400 | Selling crypto is not enabled for your account, please enable it on the Meld dashboard to receive quotes. | Offramp is not enabled for this account. Enable it on the Meld dashboard. |
 | `ACCOUNT_ONRAMP_NOT_ENABLED` | 400 | Buying crypto is not enabled for your account, please enable it on the Meld dashboard to receive quotes. | Onramp is not enabled for this account. Enable it on the Meld dashboard. |
 | `BAD_REQUEST` | 400 | Bad request | Send exactly one kind of customer identifier: both together are rejected, and where one is required, omitting it is rejected too. |
+| `CLIENT_IP_ADDRESS_INVALID` | 400 | clientIpAddress is not in a form the requested service provider accepts | The IP is not in a form this provider accepts, for example a comma-separated list. Send the end user's single public IP as clientIpAddress (on widget sessions, sessionData.clientIpAddress). errors[] says which forms the provider accepts. |
+| `CLIENT_IP_ADDRESS_REQUIRED` | 400 | clientIpAddress is required for the requested service provider | This provider needs the end user's IP and none was sent. Send the end user's single public IP as clientIpAddress (on widget sessions, sessionData.clientIpAddress with a Meld-Version header of 2023-12-19 or later). serviceProviderDetails names the provider. |
 | `CONFLICT` | 409 | Conflict |  |
 | `CUSTOMER_ID_REQUIRED` | 400 | Either customerId or externalCustomerId is required | Send either customerId or externalCustomerId. Both were blank. |
 | `CUSTOMER_KYC_NOT_APPROVED` | 400 | Customer has not completed KYC verification | bypassKyc requires a customer with approved KYC at a provider. Complete KYC first. |
