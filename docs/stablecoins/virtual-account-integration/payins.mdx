@@ -21,7 +21,7 @@ Fetch deposit instructions **once** per customer \+ provider \+ payment method \
 </Note>
 
 - You have a webhook endpoint configured in **Developer → Webhooks** in the dashboard
-- At least one headless-capable onramp provider is enabled on your account (for example Noah, Due Network, or Brale)
+- At least one headless-capable onramp provider is enabled on your account (for example Noah, Due Network, Brale, or Finmo)
 - Your account has headless onramps enabled (`account_preference.crypto.headlessOnrampsEnabled`). Reach out to Meld support to confirm this is enabled.
 - If you are using Meld to KYC, then your Meld account must have Sumsub configured. Reach out to Meld for help enabling this if needed.
 
@@ -58,6 +58,7 @@ Most of this guide applies to every provider. Some providers need something extr
 | Noah | `NOAH` | After the share, Noah may ask for its own onboarding. The requirements list it as `NOAH_HOSTED_ONBOARDING` (see step 4c). |
 | Due Network | `DUENETWORK` | Before the KYC share, the customer needs a first and last name, an email and a residential address with a country. The requirements list each missing one as a `CUSTOMER_DETAILS` step, and Meld shares with Due once they are in. Due uses the address `country` when it creates the provider customer. After the share, Due may ask for its own onboarding (`DUENETWORK_HOSTED_ONBOARDING`), and has its own terms of service, separate from KYC (`DUENETWORK_HOSTED_TERMS`). See step 4c. |
 | Brale | `BRALE` | Business customers only. Brale runs KYB itself, so it does not use the Sumsub share, and its requirements list no KYC steps. |
+| Finmo | `FINMO` | For your own business, not your end users. The deposit account belongs to your business, one per currency, and delivers to one destination wallet, which must be your business's own: deposit instructions for another wallet or coin on the same account are refused. Finmo delivers USDT on TRON and USDC on Ethereum. |
 
 ---
 

@@ -17,7 +17,7 @@ This guide walks through customer creation, KYC, quoting, order creation, and we
 </Note>
 
 - You have a webhook endpoint configured in **Developer → Webhooks** in the dashboard
-- At least one headless-capable offramp provider is enabled on your account (for example Noah, Due Network, Brale, or Yellowcard)
+- At least one headless-capable offramp provider is enabled on your account (for example Noah, Due Network, Brale, Yellowcard, or Finmo)
 - If you are using Meld to KYC, then your Meld account must have Sumsub configured. Reach out to Meld for help enabling this if needed.
 
 ---
@@ -405,6 +405,8 @@ Provider support for each type is account- and rail-specific.
 Instruct the user (or your ops/treasury process) to send **exactly** the `sourceAmount` / currency from the order request to `walletAddress`. Incorrect amount, asset, or network can prevent payout.
 
 This is a required human (or treasury) action after order create — the order alone does not move crypto.
+
+With Finmo, `walletAddress` is your business's own deposit address for that coin, shared by all your Finmo sells. Finmo matches each deposit to the oldest open sell order for that exact amount, so send exactly the order's `sourceAmount`, in one transfer. Finmo takes USDT on TRON and USDC on Ethereum.
 
 ---
 
