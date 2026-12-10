@@ -21,7 +21,7 @@ Fetch deposit instructions **once** per customer \+ provider \+ payment method \
 </Note>
 
 - You have a webhook endpoint configured in **Developer → Webhooks** in the dashboard
-- At least one headless-capable onramp provider is enabled on your account (for example Noah, Due Network, or Brale)
+- At least one headless-capable onramp provider is enabled on your account (for example Noah, Due Network, Brale, or Finmo)
 - Your account has headless onramps enabled (`account_preference.crypto.headlessOnrampsEnabled`). Reach out to Meld support to confirm this is enabled.
 - If you are using Meld to KYC, then your Meld account must have Sumsub configured. Reach out to Meld for help enabling this if needed.
 
@@ -58,6 +58,7 @@ Most of this guide applies to every provider. Some providers need something extr
 | Noah | `NOAH` | After the share, Noah may ask for its own onboarding. The requirements list it as `NOAH_HOSTED_ONBOARDING` (see step 4c). |
 | Due Network | `DUENETWORK` | Before the KYC share, the customer needs a first and last name, an email and a residential address with a country. The requirements list each missing one as a `CUSTOMER_DETAILS` step, and Meld shares with Due once they are in. Due uses the address `country` when it creates the provider customer. After the share, Due may ask for its own onboarding (`DUENETWORK_HOSTED_ONBOARDING`), and has its own terms of service, separate from KYC (`DUENETWORK_HOSTED_TERMS`). See step 4c. |
 | Brale | `BRALE` | Business customers only. Brale runs KYB itself, so it does not use the Sumsub share, and its requirements list no KYC steps. |
+| Finmo | `FINMO` | Business customers only (`type: BUSINESS`). Finmo verifies your business when your Finmo account is set up, so its requirements list no KYC steps. Each deposit account belongs to your business: there is one per payment method and currency, used by one business customer. It delivers to your business's own wallet, and you must send `destinationWalletCustody` (see step 6). To deliver to another wallet or coin, call deposit instructions again: the same account, with the same bank details, moves to the new destination, and deposits that arrive after that call go there. To pay anyone else, use a [headless sell](/docs/stablecoins/virtual-account-integration/payouts) to their bank account. Finmo delivers USDT on TRON and USDC on Ethereum. |
 
 ---
 
@@ -416,12 +417,13 @@ Response:
 | --- | --- | --- |
 | `customerId` | yes | Meld customer id. This endpoint does **not** accept `externalCustomerId` — resolve yours first via `GET /accounts/customers?externalCustomerId=...` |
 | `serviceProvider` | yes | From quote / capability discovery |
-| `paymentMethodType` | yes | `ACH`, `SEPA`, `PIX`, or `MOBILE_MONEY` |
+| `paymentMethodType` | yes | For example `ACH`, `SEPA`, `LOCAL_BANK_TRANSFER`, `SWIFT`, `PIX`, or `MOBILE_MONEY` |
 | `sourceCurrencyCode` | yes | Fiat |
 | `destinationCurrencyCode` | yes | Crypto |
 | `destinationWalletAddress` | yes | Where crypto is delivered |
 | `countryCode` | yes | The customer's country of residence (ISO 3166-1 alpha-2). Used to check the provider offers this payment method to residents of that country — not where the user is sitting, and not the country of the provider's receiving account |
 | `customerPhoneNumber` | conditional | Required for `MOBILE_MONEY` |
+| `destinationWalletCustody` | conditional | Required for Finmo. `HOSTED` when a custodian, such as an exchange, holds the wallet; `UNHOSTED` for self-custody. The first value you send for a wallet address applies to every instruction that delivers to it |
 
 ### Response (ACH example)
 
@@ -496,6 +498,8 @@ For SEPA, show `iban` / `bic` (and bank / account-holder name) from `receivingBa
 | `403` | `KYC_NOT_COMPLETED` | The provider can't take this customer yet. Read the provider's [requirements](#3-check-the-requirements) again and complete what they list |
 | `403` | `PROVIDER_TERMS_NOT_ACCEPTED` | The customer hasn't accepted the provider's own terms. `errors` names the step, such as `DUENETWORK_HOSTED_TERMS`. Read the requirements again and have the user complete it, as in step 4c |
 | `403` | `WHITELABEL_NOT_ENABLED` | Not a customer step: virtual accounts aren't enabled on your account. Contact Meld |
+| `400` | `INCOMPATIBLE_REQUEST` | With the message `destinationWalletCustody is required for FINMO.`: send `destinationWalletCustody` |
+| `400` | `INCOMPATIBLE_REQUEST` | With a message ending `is bound to another customer`: another business customer on your account already uses that Finmo deposit account. Request it for that customer instead |
 
 ### After you have the details
 
@@ -656,5 +660,5 @@ sequenceDiagram
 - Standing virtual accounts require `headlessOnrampsEnabled` on the account.
 - The requirements are advisory. Deposit instructions are the final check, so handle their refusals too.
 - Primary API: `POST /payments/virtual-account/deposit-instructions` (fetch once, reuse).
-- Supported payment methods for this flow: `ACH`, `SEPA`, `PIX`, `MOBILE_MONEY`.
-- Provider sandboxes do not move real money, but you can still complete a full onramp in sandbox for Noah and Due Network — see [Simulate a deposit](/docs/stablecoins/sandbox-guide/virtual-account-flow-testing-credentials#simulate-a-deposit). For other providers you may stop at instruction issuance.
+- Supported payment methods for this flow: `ACH`, `SEPA`, `LOCAL_BANK_TRANSFER`, `SWIFT`, `PIX`, `MOBILE_MONEY`.
+- Provider sandboxes do not move real money, but you can still complete a full onramp in sandbox for Noah, Due Network and Finmo — see [Simulate a deposit](/docs/stablecoins/sandbox-guide/virtual-account-flow-testing-credentials#simulate-a-deposit). For other providers you may stop at instruction issuance.

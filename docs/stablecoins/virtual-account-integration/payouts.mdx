@@ -17,7 +17,7 @@ This guide walks through customer creation, KYC, quoting, order creation, and we
 </Note>
 
 - You have a webhook endpoint configured in **Developer → Webhooks** in the dashboard
-- At least one headless-capable offramp provider is enabled on your account (for example Noah, Due Network, Brale, or Yellowcard)
+- At least one headless-capable offramp provider is enabled on your account (for example Noah, Due Network, Brale, Yellowcard, or Finmo)
 - If you are using Meld to KYC, then your Meld account must have Sumsub configured. Reach out to Meld for help enabling this if needed.
 
 ---
@@ -158,7 +158,7 @@ Offramp providers that take a Sumsub share (Noah, Due Network, and similar) foll
 2. Start Sumsub via `POST /accounts/customers/{customerId}/kyc/initiate` (**once per customer**), naming the offramp provider in `targetServiceProviders`, as the `MELD_KYC` step's `action` does.
 3. After each `CUSTOMER_KYC_STATUS_CHANGE` webhook, read the requirements again and do what they list, until `eligible` is `true`. Then create the first sell order for that provider.
 
-Brale and Yellow Card verify the customer themselves, so their requirements list no KYC steps.
+Brale and Yellow Card verify the customer themselves, so their requirements list no KYC steps. Finmo sells are for business customers only (`type: BUSINESS`): Finmo verifies your business when your Finmo account is set up, so its requirements list no KYC steps either.
 
 <Tip>
   In an app or a web page, [`Meld.ensureReady`](/docs/stablecoins/headless-integration/sdks/customer-requirements#virtual-accounts-and-offramps) can run these steps for you: create a requirements session for the customer and the offramp provider, without an order, and create the sell order once it ends `READY`.
@@ -368,6 +368,8 @@ Capture the selected `serviceProvider` and amounts for order creation. Quote cov
 
 Provider support for each type is account- and rail-specific.
 
+With Finmo, `details.purpose` is required, for example `GOODS`. Finmo pays out `SWIFT` in USD only. The payee can be anyone, such as your business, a supplier or an employee.
+
 ### Response
 
 ```json
@@ -393,6 +395,7 @@ Provider support for each type is account- and rail-specific.
 | `403` | `KYC_NOT_COMPLETED` | The provider can't take this customer yet. Read its requirements again and complete what they list |
 | `403` | `PROVIDER_TERMS_NOT_ACCEPTED` | The customer hasn't accepted the provider's own terms. `errors` names the step, such as `DUENETWORK_HOSTED_TERMS`. Read the requirements again and have the user complete it |
 | `403` | `WHITELABEL_NOT_ENABLED` | Not a customer step: headless offramps aren't enabled on your account. Contact Meld |
+| `400` | `NOT_SUPPORTED` | With the message `FINMO does not offer offramps to this customer's type: INDIVIDUAL`: Finmo sells are for business customers only |
 
 <Warning>
 **`SERVICE_PROVIDER_ERROR` on create.** A `500` reading `CryptoAuthorizedAmount <n> exceeds customer deposit <m> — rate may have moved` means the provider re-priced between your quote and the order. Take a fresh quote and submit the order with the amount from that quote rather than a rounded figure, and mint a new `X-Idempotency-Key` for the retry.
@@ -405,6 +408,8 @@ Provider support for each type is account- and rail-specific.
 Instruct the user (or your ops/treasury process) to send **exactly** the `sourceAmount` / currency from the order request to `walletAddress`. Incorrect amount, asset, or network can prevent payout.
 
 This is a required human (or treasury) action after order create — the order alone does not move crypto.
+
+With Finmo, `walletAddress` is your business's own deposit address for that coin, shared by all your Finmo sells. Finmo matches each deposit to the oldest open sell order for the same amount to the cent, so send the order's `sourceAmount`, in one transfer. Amounts that differ only after the second decimal place count as the same amount. Finmo takes USDT on TRON and USDC on Ethereum.
 
 ---
 
