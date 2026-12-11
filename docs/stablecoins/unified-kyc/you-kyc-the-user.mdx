@@ -22,7 +22,7 @@ Meld does not store raw KYC field values or document images. Data is passed thro
 
 - You have contacted your Meld account manager to enable this product for you
 - You have a KYC provider account and have integrated their KYC flow
-- You get a 1 time token from each onramp you use and add it to your KYC provider dashboard
+- If you use the share-token flow (`TOKEN_IMPORT`), you have added Meld's partner token in your KYC provider dashboard for the environment you are using. If your account is set up to forward the token straight to the onramps, you have also added a partner token from each of those onramps. See [Step 1](#step-1-kyc-provider-setup)
 - You gather end-user consent in your UI before sharing KYC data with Meld and downstream partners
 
 <Note>
@@ -46,15 +46,28 @@ This requires you to integrate a KYC provider, and use them to KYC your user.
 
 _Note that the steps below show the Sumsub dashboard as an example._
 
-Get a share token from each onramp you will pass the KYC token to and add them in your KYC provider dashboard in the Partners tab.
+Add Meld as a partner in your KYC provider dashboard. You need Meld in your partner list before you can share a user's verification with Meld.
+
+1. Ask Meld support for Meld's partner token, and say which environment you need: sandbox or production. Treat the token as confidential. Keep it within your team, and don't post it in a public channel or repository.
+2. In Sumsub, switch the dashboard to that same environment, then go to **Reusable identity** > **Partners**.
+3. On the **Recipients** tab, click **Add recipient**.
+4. Paste the partner token, then confirm.
 
 <Frame>
   ![Image](/images/image.png "Image")
 </Frame>
 
+The partner token is a one-time setup value for each environment. It is not the share token you generate for each user, which comes below and in Step 4.
+
+Sandbox and production use separate partner tokens, and a sandbox token doesn't work in production. Before you use production, ask Meld support for the production token and repeat steps 2 to 4 with the Sumsub dashboard in production mode.
+
+Add each token as soon as you receive it. A partner token can be added only during the 30 days after it is created. If Sumsub rejects it as expired, ask Meld support for a new one.
+
+By default, you need only Meld's partner token, because Meld shares the verification with the onramps for you. If your account is set up to forward the token straight to the onramps instead of importing it, each of those onramps has its own partner token, separate from Meld's: get it from that onramp and add it the same way. Contact Meld support if you are not sure how your account is set up.
+
 For example, [see Sumsub requirements for importing the applicant](https://docs.sumsub.com/docs/copy-applicant#how-to-enable-copy-applicant).
 
-You will need to pass the KYC provider's KYC token, generated for client id **meld.io\_75082**. This is done in the KYC provider's dashboard, as shown below.
+That completes the one-time partner setup. The next part is per user: for each user, you will need to pass the KYC provider's KYC token (the share token), generated for client id **meld.io\_75082**. This is done in the KYC provider's dashboard, as shown below.
 
 ![](https://files.readme.io/2f594cd4940eca8be7c5a7e543a85ff06f8fda33c2fda70abc9e801fdc695d8d-image.png)
 
