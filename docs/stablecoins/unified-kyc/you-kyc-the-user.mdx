@@ -22,8 +22,7 @@ Meld does not store raw KYC field values or document images. Data is passed thro
 
 - You have contacted your Meld account manager to enable this product for you
 - You have a KYC provider account and have integrated their KYC flow
-- If you use the share-token flow (`TOKEN_IMPORT`), you have added Meld's partner token in your KYC provider dashboard for the environment you are using. See [Step 1](#step-1-kyc-provider-setup)
-- You get a partner token from each onramp you use and add it to your KYC provider dashboard
+- If you use the share-token flow (`TOKEN_IMPORT`), you have added the partner tokens you need in your KYC provider dashboard for the environment you are using: Meld's, and a separate one from each onramp you use. See [Step 1](#step-1-kyc-provider-setup)
 - You gather end-user consent in your UI before sharing KYC data with Meld and downstream partners
 
 <Note>
@@ -64,11 +63,11 @@ Sandbox and production use separate partner tokens, and a sandbox token doesn't 
 
 Add each token as soon as you receive it. A partner token can be added only during the 30 days after it is created. If Sumsub rejects it as expired, ask Meld support for a new one.
 
-Get a partner token from each onramp you will pass the KYC token to and add each one the same way.
+Each onramp you will pass the KYC token to has its own partner token, separate from Meld's: get it from that onramp and add it the same way.
 
 For example, [see Sumsub requirements for importing the applicant](https://docs.sumsub.com/docs/copy-applicant#how-to-enable-copy-applicant).
 
-You will need to pass the KYC provider's KYC token, generated for client id **meld.io\_75082**. This is done in the KYC provider's dashboard, as shown below.
+That completes the one-time partner setup. The next part is per user: for each user, you will need to pass the KYC provider's KYC token (the share token), generated for client id **meld.io\_75082**. This is done in the KYC provider's dashboard, as shown below.
 
 ![](https://files.readme.io/2f594cd4940eca8be7c5a7e543a85ff06f8fda33c2fda70abc9e801fdc695d8d-image.png)
 
