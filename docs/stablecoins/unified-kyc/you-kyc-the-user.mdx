@@ -22,7 +22,7 @@ Meld does not store raw KYC field values or document images. Data is passed thro
 
 - You have contacted your Meld account manager to enable this product for you
 - You have a KYC provider account and have integrated their KYC flow
-- If you use the share-token flow (`TOKEN_IMPORT`), you have added the partner tokens you need in your KYC provider dashboard for the environment you are using: Meld's, and a separate one from each onramp you use. See [Step 1](#step-1-kyc-provider-setup)
+- If you use the share-token flow (`TOKEN_IMPORT`), you have added Meld's partner token in your KYC provider dashboard for the environment you are using. If your account is set up to forward the token straight to the onramps, you have also added a partner token from each of those onramps. See [Step 1](#step-1-kyc-provider-setup)
 - You gather end-user consent in your UI before sharing KYC data with Meld and downstream partners
 
 <Note>
@@ -63,7 +63,7 @@ Sandbox and production use separate partner tokens, and a sandbox token doesn't 
 
 Add each token as soon as you receive it. A partner token can be added only during the 30 days after it is created. If Sumsub rejects it as expired, ask Meld support for a new one.
 
-Each onramp you will pass the KYC token to has its own partner token, separate from Meld's: get it from that onramp and add it the same way.
+By default, you need only Meld's partner token, because Meld shares the verification with the onramps for you. If your account is set up to forward the token straight to the onramps instead of importing it, each of those onramps has its own partner token, separate from Meld's: get it from that onramp and add it the same way. Contact Meld support if you are not sure how your account is set up.
 
 For example, [see Sumsub requirements for importing the applicant](https://docs.sumsub.com/docs/copy-applicant#how-to-enable-copy-applicant).
 
