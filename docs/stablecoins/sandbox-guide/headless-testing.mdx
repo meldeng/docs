@@ -41,7 +41,7 @@ In the examples, replace `<YOUR_API_KEY>` with your sandbox API key and `<CUSTOM
 
 ## Test the card flow
 
-Test cards against **Banxa**. It is the provider with a published headless card sandbox, and the cards below are its. For Coinme, see [Test Coinme](#test-coinme) instead.
+Test cards against **Banxa**. It is the provider with a published headless card sandbox, and the cards below are its. For Polygon, see [Test Polygon](#test-polygon-formerly-coinme) instead.
 
 1. Quote for your country, currency pair and amount, and pick the Banxa quote.
 2. Create the order with `paymentMethodType: CREDIT_DEBIT_CARD`.
@@ -83,19 +83,21 @@ Run at least one decline as well as one success. A decline is the path most inte
 
 ---
 
-## Test Coinme
+## Test Polygon (formerly Coinme)
 
-Coinme serves US customers and is headless only. In sandbox you can test card buys, bank buys (virtual account), card sells and bank sells (ACH, same-day ACH and RTP). Send `Meld-Version: 2026-05-01` or later on every call below.
+Coinme, Inc. is now Polygon Labs Payments. The API values stay `COINME`.
+
+Polygon serves US customers and is headless only. In sandbox you can test card buys, bank buys (virtual account), card sells and bank sells (ACH, same-day ACH and RTP). Send `Meld-Version: 2026-05-01` or later on every call below.
 
 <Warning>
-  Coinme sandbox orders don't reach a final status yet: quotes, orders, deposit instructions and Coinme's card form work, but deposits and completions are not reported back. Contact Meld support before you test past order creation.
+  Polygon sandbox orders don't reach a final status yet: quotes, orders, deposit instructions and Polygon's card form work, but deposits and completions are not reported back. Contact Meld support before you test past order creation.
 </Warning>
 
-### Before you test Coinme
+### Before you test Polygon
 
-- Coinme enabled on your sandbox account. Contact Meld support
-- A US test customer with Unified KYC approved and shared with Coinme: name `COINME` in `targetServiceProviders` on `kyc/initiate`, and complete the check as in [KYC Testing](/docs/stablecoins/sandbox-guide/kyc-testing#complete-the-sumsub-check-in-sandbox)
-- Whatever Coinme still asks for. Read the requirements and complete each step they list, such as Coinme's terms, the US tax certification for sells, and a confirmed phone number. See [Eligibility](/docs/stablecoins/headless-integration/shared-flows/eligibility)
+- Polygon enabled on your sandbox account. Contact Meld support
+- A US test customer with Unified KYC approved and shared with Polygon: name `COINME` in `targetServiceProviders` on `kyc/initiate`, and complete the check as in [KYC Testing](/docs/stablecoins/sandbox-guide/kyc-testing#complete-the-sumsub-check-in-sandbox)
+- Whatever Polygon still asks for. Read the requirements and complete each step they list, such as Polygon's terms, the US tax certification for sells, and a confirmed phone number. See [Eligibility](/docs/stablecoins/headless-integration/shared-flows/eligibility)
 
 ```bash
 curl -s "https://api-sb.meld.io/crypto/offramp/COINME/requirements?customerId=<CUSTOMER_ID>&countryCode=US&subdivision=US-WA" \
@@ -107,7 +109,7 @@ Use `/crypto/onramp/COINME/requirements` before a buy.
 
 ### Quote
 
-Pass `integrationMode=HEADLESS` as a query parameter, or no Coinme quote comes back.
+Pass `integrationMode=HEADLESS` as a query parameter, or no Polygon quote comes back.
 
 ```bash
 curl -s -X POST "https://api-sb.meld.io/payments/crypto/quote?integrationMode=HEADLESS" \
@@ -153,13 +155,13 @@ curl -s -X POST "https://api-sb.meld.io/crypto/order/headless/onramp" \
   }'
 ```
 
-**Expected:** `201` with `headlessPresentation` set to `VENDOR_SDK` and protocol `COINME_VAULT`. Mount the order with the [Meld SDK](/docs/stablecoins/headless-integration/sdks): the customer enters the card in Coinme's own card form, and Coinme's risk check runs next to it. Coinme refuses a card order without that check, so the payment can't be completed through the API alone.
+**Expected:** `201` with `headlessPresentation` set to `VENDOR_SDK` and protocol `COINME_VAULT`. Mount the order with the [Meld SDK](/docs/stablecoins/headless-integration/sdks): the customer enters the card in Polygon's own card form, and Polygon's risk check runs next to it. Polygon refuses a card order without that check, so the payment can't be completed through the API alone.
 
-Enter any standard test card number from the internet, with any CVV and a future expiry date. Coinme verifies a new card before it can be used, which can take a moment. A card number can belong to only one Coinme customer, and Coinme's sandbox is shared, so a number may already be taken. If Coinme refuses the card as already in use, enter a different one.
+Enter any standard test card number from the internet, with any CVV and a future expiry date. Polygon verifies a new card before it can be used, which can take a moment. A card number can belong to only one Polygon customer, and Polygon's sandbox is shared, so a number may already be taken. If Polygon refuses the card as already in use, enter a different one.
 
 ### Bank buy
 
-A bank buy pays into the customer's standing virtual account at Coinme.
+A bank buy pays into the customer's standing virtual account at Polygon.
 
 ```bash
 curl -s -X POST "https://api-sb.meld.io/payments/virtual-account/deposit-instructions" \
@@ -178,7 +180,7 @@ curl -s -X POST "https://api-sb.meld.io/payments/virtual-account/deposit-instruc
   }'
 ```
 
-**Expected:** `201` with a `depositInstructionsId` and the account and routing numbers in `receivingBankInformation`. The [deposit simulator](#simulate-a-payment-or-deposit) doesn't cover Coinme, so the deposit itself can't be made in sandbox.
+**Expected:** `201` with a `depositInstructionsId` and the account and routing numbers in `receivingBankInformation`. The [deposit simulator](#simulate-a-payment-or-deposit) doesn't cover Polygon, so the deposit itself can't be made in sandbox.
 
 ### Card sell
 
@@ -201,11 +203,11 @@ curl -s -X POST "https://api-sb.meld.io/crypto/order/headless/offramp" \
   }'
 ```
 
-**Expected:** `201` with `status: AWAITING_DEPOSIT` and the deposit address in `walletAddress`. Mount the order with the Meld SDK to pick the payout card in Coinme's card form, then send the crypto to `walletAddress`. The sale runs once the deposit arrives and the card is verified. A new Coinme sell cancels the customer's older sells of the same asset that are still awaiting a deposit.
+**Expected:** `201` with `status: AWAITING_DEPOSIT` and the deposit address in `walletAddress`. Mount the order with the Meld SDK to pick the payout card in Polygon's card form, then send the crypto to `walletAddress`. The sale runs once the deposit arrives and the card is verified. A new Polygon sell cancels the customer's older sells of the same asset that are still awaiting a deposit.
 
 ### Bank sell
 
-Send the bank account in `fiatPayoutMethod.details`, with `type` set to `ACH`, `SAME_DAY_ACH` or `RTP`. Coinme registers the account with its banking partner before it pays out.
+Send the bank account in `fiatPayoutMethod.details`, with `type` set to `ACH`, `SAME_DAY_ACH` or `RTP`. Polygon registers the account with its banking partner before it pays out.
 
 ```bash
 curl -s -X POST "https://api-sb.meld.io/crypto/order/headless/offramp" \
@@ -240,7 +242,7 @@ curl -s -X POST "https://api-sb.meld.io/crypto/order/headless/offramp" \
 
 ### Simulate a rejected sell
 
-Coinme's sandbox fails a payout of these exact amounts. Size the sell so the quote's payout is the amount you want, and send `refundWalletAddress` on the create request: Meld returns a rejected sell's deposit there, less the network fee.
+Polygon's sandbox fails a payout of these exact amounts. Size the sell so the quote's payout is the amount you want, and send `refundWalletAddress` on the create request: Meld returns a rejected sell's deposit there, less the network fee.
 
 | Payout | Payout method | Result |
 | --- | --- | --- |
