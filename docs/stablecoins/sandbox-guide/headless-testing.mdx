@@ -17,6 +17,7 @@ You can take these orders to a final status in sandbox:
 | [Yellow Card](#yellow-card) | Sell | `SETTLED`, `FAILED` or `REFUNDED`, chosen by the payout phone number and the customer's last name |
 | [dLocal](#dlocal) | Sell | `SETTLED`, after you simulate the deposit |
 | [Brale](#brale) | Sell | `SETTLED`, after you simulate the deposit |
+| [Finmo](#finmo) | Sell | `SETTLED`, after you simulate the deposit |
 
 ---
 
@@ -322,7 +323,7 @@ Coinbase Google Pay runs in Google's test environment when your sandbox Coinbase
 
 ### Simulate a payment or deposit
 
-No money moves in sandbox. To complete a T-0, dLocal or Brale order, simulate its payment or deposit:
+No money moves in sandbox. To complete a T-0, dLocal, Brale or Finmo order, simulate its payment or deposit:
 
 ```bash
 curl -s -X POST "https://api-sb.meld.io/payments/mock/headless/simulate" \
@@ -523,6 +524,48 @@ curl -s -X POST "https://api-sb.meld.io/crypto/order/headless/offramp" \
 **Expected:** `201` with `status: AWAITING_DEPOSIT`. Then [simulate the deposit](#simulate-a-payment-or-deposit) and [check the result](#verify-the-result). Expect `SETTLED`.
 
 If you get `422 SERVICE_PROVIDER_ERROR`, Brale has disabled that bank account after a failed transfer. Use a different account number.
+
+### Finmo
+
+Finmo pays out by bank transfer, here `ACH` to a US bank account. Send `sourceAmount` exactly: Finmo matches the deposit to the order by its amount.
+
+```bash
+curl -s -X POST "https://api-sb.meld.io/crypto/order/headless/offramp" \
+  -H "Authorization: BASIC <YOUR_API_KEY>" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "customerId": "<CUSTOMER_ID>",
+    "serviceProvider": "FINMO",
+    "externalOrderId": "my-order-005",
+    "sourceCurrencyCode": "USDT_TRON",
+    "destinationCurrencyCode": "USD",
+    "sourceAmount": 100,
+    "countryCode": "US",
+    "sourceWalletAddress": "<YOUR_TRON_WALLET>",
+    "refundWalletAddress": "<YOUR_TRON_WALLET>",
+    "fiatPayoutMethod": {
+      "type": "ACH",
+      "owner": "Test Payee Inc",
+      "details": {
+        "routingNumber": "021000021",
+        "accountNumber": "123456789",
+        "companyName": "Test Payee Inc",
+        "beneficiaryAddress": {
+          "streetLineOne": "1 Market St",
+          "city": "San Francisco",
+          "state": "CA",
+          "postalCode": "94105",
+          "country": "US"
+        },
+        "purpose": "GOODS"
+      }
+    }
+  }'
+```
+
+**Expected:** `201` with `status: AWAITING_DEPOSIT`. Then [simulate the deposit](#simulate-a-payment-or-deposit) and [check the result](#verify-the-result). Expect `SETTLED`.
+
+For Finmo the simulate call returns a `providerReference`, Finmo's deposit id, instead of a `transactionId`: the deposit goes through Finmo's sandbox, and Finmo's webhooks settle the order within a few minutes.
 
 ---
 
