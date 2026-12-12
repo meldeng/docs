@@ -7868,7 +7868,7 @@
           },
           "clientIpAddress": {
             "type": "string",
-            "description": "End user's IP for vendors that score it (Coinme's Prove). Honoured only for API-key callers that proxy the user; widget sessions and dashboard users use the request's own IP.",
+            "description": "End user's IP for vendors that score it (Polygon's Prove). Honoured only for API-key callers that proxy the user; widget sessions and dashboard users use the request's own IP.",
             "example": "203.0.113.7"
           },
           "serviceProvider": {

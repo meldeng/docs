@@ -5358,7 +5358,7 @@
             ]
           },
           "paymentMethodResponseDetails": {
-            "description": "COINME card payout: what the Meld SDK needs to open Coinme's card form for the payout card, in the same shape as an onramp card order's paymentMethodResponseDetails.",
+            "description": "COINME card payout: what the Meld SDK needs to open Polygon's card form for the payout card, in the same shape as an onramp card order's paymentMethodResponseDetails.",
             "oneOf": [
               {
                 "title": "BankTransferOrder",

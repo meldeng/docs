@@ -68,7 +68,7 @@ Some providers need more than an approval before Meld can share with them:
 | --- | --- |
 | Uphold | An email, an address with a country, and Uphold's onboarding terms, accepted by the customer from their IP address |
 | Due Network | A first and last name, an email, and an address with a country |
-| Banxa, Noah, Coinme, Onmeta | Nothing more |
+| Banxa, Noah, Polygon, Onmeta | Nothing more |
 
 - **A provider you name never makes the call fail on these.** Meld adds it to the share providers and waits. It shares once the last one is in: when Unified KYC approves the customer, when the customer accepts the terms, when you `PATCH` the customer's email or name, or when you add or update their address.
 - **The response says what is missing.** `sharePrerequisites` has one entry per named provider still waiting, for example `{"serviceProvider": "UPHOLD", "missing": [{"type": "TERMS", "purpose": "ONBOARDING"}, {"type": "EMAIL"}]}`. `type` is `TERMS`, `EMAIL`, `NAME` or `ADDRESS`, and can gain values.
