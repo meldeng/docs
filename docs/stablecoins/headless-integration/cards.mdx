@@ -9,6 +9,7 @@ Your backend mints the order, the [Meld SDK](/docs/stablecoins/headless-integrat
 
 1. [Create a customer](/docs/stablecoins/headless-integration/shared-flows/eligibility#create-the-customer). For Mercuryo, Banxa and Uphold, also complete [Unified KYC](/docs/stablecoins/unified-kyc): they refuse an order for a customer Meld has not cleared. Stripe runs its own KYC and needs none. See [Which providers need Unified KYC](/docs/stablecoins/headless-integration/shared-flows/eligibility#which-providers-need-unified-kyc)
 2. [Configure webhooks](/docs/stablecoins/headless-integration/shared-flows/configure-webhooks), before KYC so you receive status changes while it runs
+3. For Mercuryo on the web, send your Meld representative every domain that serves a page where the card form mounts, including staging, and each hostname separately. Registration isn't self-serve, so allow a round trip per domain. Until a domain is registered, the browser blocks the form (`net::ERR_BLOCKED_BY_RESPONSE`)
 
 Stripe also needs an email on the customer. See [Wallets → Providers](/docs/stablecoins/headless-integration/wallets#providers).
 
