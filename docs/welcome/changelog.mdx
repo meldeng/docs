@@ -1,0 +1,61 @@
+---
+title: "Changelog"
+description: "New features, API versions and documentation updates for the Meld API, SDKs and dashboard."
+rss: true
+---
+
+<Update label="December 2026" description="Client IP, MoneyGram, Coinme and dashboard sign-up">
+  ## Client IP address on sessions and headless orders
+
+  Some providers need the end user's IP address. Send it in `clientIpAddress` when you create a widget session or a headless order. Two new error codes tell you when it is missing or malformed: `CLIENT_IP_ADDRESS_REQUIRED` and `CLIENT_IP_ADDRESS_INVALID`. See [Error responses](/docs/meld-api/error-responses).
+
+  The Meld-hosted page now opens only from the IP address you sent in `clientIpAddress`.
+
+  ## MoneyGram
+
+  MoneyGram is in the widget session API reference. Cash-out is non-custodial: the USDC is sent from the user's own wallet. See [MoneyGram cash-out signing](/docs/stablecoins/for-all-products/moneygram-cash-out-signing).
+
+  ## Coinme sandbox testing
+
+  The sandbox guide now covers Coinme, with API examples and the bank buy flow.
+
+  ## Self-serve dashboard sign-up
+
+  You can sign up for the Meld dashboard yourself from the access steps. Use the production-access request form when you are ready to go live.
+
+  ## Checkout
+
+  - `walletAddress` prefill accepts up to 128 characters.
+  - You can offer a single payment method. If that method is unavailable, no payment methods are shown.
+
+  ## Documentation fixes
+
+  - Webhook retries stop after 29 retries, about 24 hours after the first attempt. See [Webhook retries](/docs/bank-linking/onboarding/step-5-setting-up-webhooks/webhook-retries).
+  - The docs now cover the Network Partner API only. The Service Provider API endpoints are deprecated.
+</Update>
+
+<Update label="November 2026" description="Meld-Version 2026-11-01, KYC levels and SDK customer requirements">
+  ## Meld-Version 2026-11-01
+
+  Name every provider the customer may use in `targetServiceProviders` when you start KYC. Meld verifies the customer at the highest level any of them needs and shares the result with each provider once its prerequisites are in. Sending `targetServiceProviders` on an older version returns `400 KYC_TARGETS_NEED_MELD_VERSION`. See [KYC levels](/docs/stablecoins/unified-kyc/kyc-levels).
+
+  ## KYC levels in webhooks
+
+  `CUSTOMER_KYC_STATUS_CHANGE` carries `level` and `approvedLevel`. When a provider Meld shared the customer's KYC with reports its verdict, the event also carries `kycRecipient`.
+
+  ## SDK customer requirements
+
+  `Meld.ensureReady` takes the customer through what each provider still needs before you create the order. It needs Android SDK 0.10.0 or React Native SDK 0.12.0. See [Customer requirements](/docs/stablecoins/headless-integration/sdks/customer-requirements).
+
+  ## Headless sell
+
+  Track a headless sell by its order status.
+
+  ## Offramp beneficiary details
+
+  The offramp beneficiary details schema is published on API version 2026-02-03.
+
+  ## Sandbox testing
+
+  The sandbox testing guide lists the 8 provider flows that complete in sandbox. Sandbox KYC can be completed with Sumsub document templates.
+</Update>
