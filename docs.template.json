@@ -134,7 +134,8 @@
             "pages": [
               "docs/welcome/overview",
               "docs/welcome/see-all-products",
-              "docs/welcome/reference"
+              "docs/welcome/reference",
+              "docs/welcome/changelog"
             ]
           },
           {

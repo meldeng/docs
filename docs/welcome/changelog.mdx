@@ -1,0 +1,68 @@
+---
+title: "Changelog"
+description: "What's new in Meld, month by month."
+rss: true
+---
+
+<Update label="December 2026" description="Smarter provider ranking, simpler KYC and dashboard updates">
+  ## Share your customer's IP address with providers
+
+  Some providers need to know where a customer is connecting from. You can now pass your customer's IP address when you create a session or an order, and Meld shares it with the providers that need it. Customers using iCloud Private Relay are handled the same way by every provider. See [Error responses](/docs/meld-api/error-responses) for the two new IP-related errors.
+
+  ## Smarter provider ranking
+
+  Meld's provider ranking now gives more weight to how each provider has performed recently, so your customers see the provider most likely to complete their order. Ranking now covers sell (offramp) quotes as well as buy quotes.
+
+  ## Simpler identity verification
+
+  Unified KYC now accepts customers you have already verified with Sumsub without sending them through another verification step, and Stripe joins the providers that accept a Unified KYC check in Meld Checkout.
+
+  ## Coinbase with Google Pay, and Revolut Pay is back
+
+  Customers can now pay with Google Pay when buying through Coinbase. Revolut Pay is available again through Swapped.
+
+  ## Dashboard updates
+
+  - Roll an API key yourself from the **Developer** page.
+  - A redesigned Meld Checkout preview shows exactly what your customers will see.
+  - Sign up for the dashboard yourself, and request production access from the same place.
+
+  ## Fixes
+
+  - Webhook retries are delivered reliably. Meld keeps retrying a failed webhook for about 24 hours. See [Webhook retries](/docs/bank-linking/onboarding/step-5-setting-up-webhooks/webhook-retries).
+  - Customers on IPv6 connections can open the widget without errors.
+  - Meld Checkout no longer offers a provider for a payment method that provider doesn't support.
+  - Dashboard invitations can be resent, and sign-in errors explain what went wrong.
+</Update>
+
+<Update label="November 2026" description="API version 2026-11-01, Guest Checkout and Stripe in headless">
+  ## New API version: 2026-11-01
+
+  Send the header `Meld-Version: 2026-11-01` to use it. Older versions keep working as before.
+
+  - **One KYC check across providers.** Tell Meld which providers your customer might use, and Meld verifies them once at the level the strictest of those providers needs. Meld then shares the result with each provider, so your customer doesn't verify again. See [KYC levels](/docs/stablecoins/unified-kyc/kyc-levels).
+  - **A clear checklist of what each provider still needs** from your customer, replacing the older KYC requirements list. See [Eligibility](/docs/stablecoins/headless-integration/shared-flows/eligibility).
+
+  ## Guest Checkout
+
+  Customers can buy with a lighter identity check, and are only asked for more when their order needs it.
+
+  ## Stripe in headless integrations
+
+  Headless integrations can now offer Stripe for card and Apple Pay purchases.
+
+  ## SDKs guide customers through provider requirements
+
+  Meld's mobile SDKs can now walk your customer through everything a provider still needs, such as a verified email or accepted terms, before the order is created. See [Customer requirements](/docs/stablecoins/headless-integration/sdks/customer-requirements).
+
+  ## Yellow Card moves to headless
+
+  Yellow Card is now available through headless integrations only. Refunds show as complete as soon as Yellow Card confirms them.
+
+  ## Fixes
+
+  - Starting the same purchase twice no longer creates two orders with the provider.
+  - Verified customers no longer see "Unable to continue" after choosing a Mercuryo or Topper quote.
+  - When no quotes are available, Meld Checkout explains why and what the customer can do next.
+  - Inviting a teammate to the dashboard works again.
+</Update>
