@@ -93,7 +93,12 @@ In production, every order runs on your own merchant account at the provider, us
 For Coinbase, that is your own [Coinbase Developer Platform](https://portal.cdp.coinbase.com) (CDP) project:
 
 - A Secret API key created with the **ECDSA** signature algorithm. Meld can't sign requests with an Ed25519 key, which is CDP's default for new keys
-- The headless onramp's guest checkout enabled on the project, and Google Pay as well if you offer it. Coinbase turns these on by request: ask Coinbase or your Meld representative
+- The headless onramp's guest checkout enabled on the project, and Google Pay as well if you offer it. Coinbase turns these on when you apply on its [Onramp onboarding form](https://support.cdp.coinbase.com/onramp-onboarding):
+  - **Project ID**: the ID of your CDP project. Create the project in the CDP portal first if you don't have one
+  - **Products**: select **Guest Onramp - Headless Apple Pay**. Also select **Guest Onramp - Headless Google Pay** if you offer Google Pay
+  - **Use case**: describe your product and say that you integrate through Meld, for example: "Self-custody wallet. Our users buy USDC with Apple Pay in our app through Meld's headless onramp."
+
+  Coinbase decides whether to approve. Tell your Meld representative the email address you applied with, so they can check the status with Coinbase. If the form's options don't match these, ask your Meld representative which to pick.
 
 Your Meld representative can register the key on your Meld account for you.
 
