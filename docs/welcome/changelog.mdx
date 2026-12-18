@@ -1,61 +1,68 @@
 ---
 title: "Changelog"
-description: "New features, API versions and documentation updates for the Meld API, SDKs and dashboard."
+description: "What's new in Meld, month by month."
 rss: true
 ---
 
-<Update label="December 2026" description="Client IP, MoneyGram, Coinme and dashboard sign-up">
-  ## Client IP address on sessions and headless orders
+<Update label="December 2026" description="Smarter provider ranking, simpler KYC and dashboard updates">
+  ## Share your customer's IP address with providers
 
-  Some providers need the end user's IP address. Send it in `clientIpAddress` when you create a widget session or a headless order. Two new error codes tell you when it is missing or malformed: `CLIENT_IP_ADDRESS_REQUIRED` and `CLIENT_IP_ADDRESS_INVALID`. See [Error responses](/docs/meld-api/error-responses).
+  Some providers need to know where a customer is connecting from. You can now pass your customer's IP address when you create a session or an order, and Meld shares it with the providers that need it. Customers using iCloud Private Relay are handled the same way by every provider. See [Error responses](/docs/meld-api/error-responses) for the two new IP-related errors.
 
-  The Meld-hosted page now opens only from the IP address you sent in `clientIpAddress`.
+  ## Smarter provider ranking
 
-  ## MoneyGram
+  Meld's provider ranking now gives more weight to how each provider has performed recently, so your customers see the provider most likely to complete their order. Ranking now covers sell (offramp) quotes as well as buy quotes.
 
-  MoneyGram is in the widget session API reference. Cash-out is non-custodial: the USDC is sent from the user's own wallet. See [MoneyGram cash-out signing](/docs/stablecoins/for-all-products/moneygram-cash-out-signing).
+  ## Simpler identity verification
 
-  ## Coinme sandbox testing
+  Unified KYC now accepts customers you have already verified with Sumsub without sending them through another verification step, and Stripe joins the providers that accept a Unified KYC check in Meld Checkout.
 
-  The sandbox guide now covers Coinme, with API examples and the bank buy flow.
+  ## Coinbase with Google Pay, and Revolut Pay is back
 
-  ## Self-serve dashboard sign-up
+  Customers can now pay with Google Pay when buying through Coinbase. Revolut Pay is available again through Swapped.
 
-  You can sign up for the Meld dashboard yourself from the access steps. Use the production-access request form when you are ready to go live.
+  ## Dashboard updates
 
-  ## Checkout
+  - Roll an API key yourself from the **Developer** page.
+  - A redesigned Meld Checkout preview shows exactly what your customers will see.
+  - Sign up for the dashboard yourself, and request production access from the same place.
 
-  - `walletAddress` prefill accepts up to 128 characters.
-  - You can offer a single payment method. If that method is unavailable, no payment methods are shown.
+  ## Fixes
 
-  ## Documentation fixes
-
-  - Webhook retries stop after 29 retries, about 24 hours after the first attempt. See [Webhook retries](/docs/bank-linking/onboarding/step-5-setting-up-webhooks/webhook-retries).
-  - The docs now cover the Network Partner API only. The Service Provider API endpoints are deprecated.
+  - Webhook retries are delivered reliably. Meld keeps retrying a failed webhook for about 24 hours. See [Webhook retries](/docs/bank-linking/onboarding/step-5-setting-up-webhooks/webhook-retries).
+  - Customers on IPv6 connections can open the widget without errors.
+  - Meld Checkout no longer offers a provider for a payment method that provider doesn't support.
+  - Dashboard invitations can be resent, and sign-in errors explain what went wrong.
 </Update>
 
-<Update label="November 2026" description="Meld-Version 2026-11-01, KYC levels and SDK customer requirements">
-  ## Meld-Version 2026-11-01
+<Update label="November 2026" description="API version 2026-11-01, Guest Checkout and Stripe in headless">
+  ## New API version: 2026-11-01
 
-  Name every provider the customer may use in `targetServiceProviders` when you start KYC. Meld verifies the customer at the highest level any of them needs and shares the result with each provider once its prerequisites are in. Sending `targetServiceProviders` on an older version returns `400 KYC_TARGETS_NEED_MELD_VERSION`. See [KYC levels](/docs/stablecoins/unified-kyc/kyc-levels).
+  Send the header `Meld-Version: 2026-11-01` to use it. Older versions keep working as before.
 
-  ## KYC levels in webhooks
+  - **One KYC check across providers.** Tell Meld which providers your customer might use, and Meld verifies them once at the level the strictest of those providers needs. Meld then shares the result with each provider, so your customer doesn't verify again. See [KYC levels](/docs/stablecoins/unified-kyc/kyc-levels).
+  - **A clear checklist of what each provider still needs** from your customer, replacing the older KYC requirements list. See [Eligibility](/docs/stablecoins/headless-integration/shared-flows/eligibility).
 
-  `CUSTOMER_KYC_STATUS_CHANGE` carries `level` and `approvedLevel`. When a provider Meld shared the customer's KYC with reports its verdict, the event also carries `kycRecipient`.
+  ## Guest Checkout
 
-  ## SDK customer requirements
+  Customers can buy with a lighter identity check, and are only asked for more when their order needs it.
 
-  `Meld.ensureReady` takes the customer through what each provider still needs before you create the order. It needs Android SDK 0.10.0 or React Native SDK 0.12.0. See [Customer requirements](/docs/stablecoins/headless-integration/sdks/customer-requirements).
+  ## Stripe in headless integrations
 
-  ## Headless sell
+  Headless integrations can now offer Stripe for card and Apple Pay purchases.
 
-  Track a headless sell by its order status.
+  ## SDKs guide customers through provider requirements
 
-  ## Offramp beneficiary details
+  Meld's mobile SDKs can now walk your customer through everything a provider still needs, such as a verified email or accepted terms, before the order is created. See [Customer requirements](/docs/stablecoins/headless-integration/sdks/customer-requirements).
 
-  The offramp beneficiary details schema is published on API version 2026-02-03.
+  ## Yellow Card moves to headless
 
-  ## Sandbox testing
+  Yellow Card is now available through headless integrations only. Refunds show as complete as soon as Yellow Card confirms them.
 
-  The sandbox testing guide lists the 8 provider flows that complete in sandbox. Sandbox KYC can be completed with Sumsub document templates.
+  ## Fixes
+
+  - Starting the same purchase twice no longer creates two orders with the provider.
+  - Verified customers no longer see "Unable to continue" after choosing a Mercuryo or Topper quote.
+  - When no quotes are available, Meld Checkout explains why and what the customer can do next.
+  - Inviting a teammate to the dashboard works again.
 </Update>
