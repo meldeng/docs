@@ -192,6 +192,7 @@
                       "docs/stablecoins/meld-checkout-integration/meld-checkout-guide/index",
                       "docs/stablecoins/meld-checkout-integration/meld-checkout-guide/url-parameters",
                       "docs/stablecoins/meld-checkout-integration/meld-checkout-guide/meld-checkout-customization",
+                      "docs/stablecoins/meld-checkout-integration/meld-checkout-guide/best-practices",
                       "docs/stablecoins/meld-checkout-integration/legacy/meld-checkout-quickstart",
                       "docs/stablecoins/meld-checkout-integration/legacy/meld-checkout-guide/index"
                     ]
@@ -232,7 +233,8 @@
                       "docs/stablecoins/headless-integration/sdks/android",
                       "docs/stablecoins/headless-integration/sdks/react-native"
                     ]
-                  }
+                  },
+                  "docs/stablecoins/headless-integration/best-practices"
                 ]
               },
               {

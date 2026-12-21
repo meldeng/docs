@@ -1,0 +1,38 @@
+---
+title: "Best practices"
+description: "How to run Meld Checkout safely and keep your users converting."
+---
+
+Use this page as a checklist for a Meld Checkout integration. Each item links to the page with the full details.
+
+## Mint every URL on your server
+
+- **Mint each checkout URL on your backend, when the user acts.** Don't mint on page load, and don't cache one URL across users. See [Get the customer to the checkout](/docs/stablecoins/meld-checkout-integration/meld-checkout-guide#step-2-get-the-customer-to-the-checkout).
+- **Never ship the secret key in a browser or mobile app.** Your backend mints only for the signed-in user, and takes the wallet address and `externalCustomerId` from that user's record, not from the app's request.
+- **Treat a minted URL as a session link.** Anyone holding it can open the checkout. Serve it over HTTPS, give it to one customer, and don't log or share it.
+- **Build on minted URLs, not query-string prefill.** Query-string prefill is deprecated, and your account may ignore it. See [URL parameters](/docs/stablecoins/meld-checkout-integration/meld-checkout-guide/url-parameters).
+- **Don't add prefill or lock parameters to a minted URL.** They're ignored. Mint a new URL with the values you need.
+
+## Lock what your flow relies on
+
+- **Lock the wallet address**, and any other field your flow depends on, with `locked`, so the user can't change it in the checkout. Prefilled and locked values are protected only when your account accepts server-minted URLs exclusively, the default for new accounts; ask Meld support to confirm. See [Locking fields](/docs/stablecoins/meld-checkout-integration/meld-checkout-guide#locking-fields).
+- **Lock `paymentMethodType` only to a method available for the prefilled country and currencies.** Otherwise Checkout shows "No payment methods available".
+- **Test the lock before you go live.** Append `&walletAddress=SOMETHING_ELSE` to a minted URL and confirm the stored wallet wins. See [Test in sandbox](/docs/stablecoins/meld-checkout-integration/meld-checkout-guide#step-4-test-in-sandbox).
+
+## Identify users and sessions
+
+- **Pass one `externalCustomerId` per end user.** It's carried through to transactions and webhooks, so you can tell your users apart. Use an opaque id, not an email address or phone number.
+- **Set `externalSessionId` only when you want exactly one session per URL.** A reused value is rejected when the session starts, even when the same user retries after a failed attempt. Otherwise leave it out and correlate on the session id from webhooks.
+
+## Open the checkout properly
+
+- **In an iframe, allow `camera`, `microphone` and `payment`**, and size it at least 450 × 790 pixels, so KYC and payment steps work. See [Iframe best practices](/docs/stablecoins/meld-checkout-integration/meld-checkout-guide#iframe-best-practices).
+- **In a mobile app, test the `redirectUrl` return** on both iOS and Android before you go live.
+- **Don't treat the `redirectUrl` return as a completed purchase.** It carries no status. Confirm the purchase from webhooks or the transaction.
+
+## Track every transaction
+
+- **Verify each webhook's signature before acting on it.** See [Webhooks authentication](/docs/stablecoins/for-all-products/webhooks-authentication).
+- **Use webhooks as the trigger, then fetch the transaction** from [`GET /payments/transactions/{id}`](/api-reference/crypto/retail-ramp/payments-transactions-get). See [Webhook events](/docs/stablecoins/for-all-products/webhook-events).
+- **Look a user's transactions up when no webhook arrives.** [Search transactions](/api-reference/crypto/retail-ramp/payments-transactions-search) by `externalCustomerIds`, or by `externalSessionIds` if you set one. An empty result means there's no transaction yet: one appears once the user starts paying with the provider. Check again later.
+- **Treat only terminal statuses as final.** See [Transaction statuses](/docs/stablecoins/for-all-products/transaction-statuses).
