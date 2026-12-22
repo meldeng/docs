@@ -507,7 +507,7 @@ For SEPA, show `iban` / `bic` (and bank / account-holder name) from `receivingBa
 2. On later deposits: optional quote → show the same account / routing (or IBAN) → user sends fiat.
 3. Listen for transaction webhooks — no new deposit-instructions call unless destination wallet, currencies, provider, or payment method changes.
 
-> **Testing in sandbox:** you cannot send real fiat to the account, so call the simulate endpoint to create a test deposit instead — see [Simulate a deposit](/docs/stablecoins/sandbox-guide/virtual-account-flow-testing-credentials#simulate-a-deposit).
+> **Testing in sandbox:** you cannot send real fiat to the account, so call the simulate endpoint to create a test deposit instead — see [Simulate a deposit](/docs/stablecoins/sandbox-guide/virtual-account-flow-testing-credentials#step-5-—-simulate-a-deposit).
 
 ## 7. Tracking
 
@@ -661,4 +661,4 @@ sequenceDiagram
 - The requirements are advisory. Deposit instructions are the final check, so handle their refusals too.
 - Primary API: `POST /payments/virtual-account/deposit-instructions` (fetch once, reuse).
 - Supported payment methods for this flow: `ACH`, `SEPA`, `LOCAL_BANK_TRANSFER`, `SWIFT`, `PIX`, `MOBILE_MONEY`.
-- Provider sandboxes do not move real money, but you can still complete a full onramp in sandbox for Noah, Due Network and Finmo — see [Simulate a deposit](/docs/stablecoins/sandbox-guide/virtual-account-flow-testing-credentials#simulate-a-deposit). For other providers you may stop at instruction issuance.
+- Provider sandboxes do not move real money, but you can still complete a full onramp in sandbox for Noah, Due Network and Finmo — see [Simulate a deposit](/docs/stablecoins/sandbox-guide/virtual-account-flow-testing-credentials#step-5-—-simulate-a-deposit). For other providers you may stop at instruction issuance.
