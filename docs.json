@@ -169,6 +169,11 @@
       "source": "/docs/supported-payment-methods",
       "destination": "/docs/stablecoins/coverage",
       "permanent": true
+    },
+    {
+      "source": "/docs/routing-overview",
+      "destination": "/docs/bank-linking/creating-connections/select-an-institution/routing-overview",
+      "permanent": true
     }
   ],
   "navbar": {
