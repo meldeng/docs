@@ -137,7 +137,7 @@ Call `mount` on the main thread. Branch only on `surface == "unsupported"` and o
 
 Pass `into:` a view you own for an embedded card widget, which reports `embeddable: true`. Apple Pay, Stripe and, from 0.9.3, Banxa card orders draw nothing into it, so `into:` is optional for them. Without it, a Stripe or Coinbase order presents from your app's single foreground window, and `mount` throws if there is none. In an app with several windows, pass `into:` a view in the window to present from.
 
-Apple Pay uses the same call with an `applePay:` argument — see [Wallets → Mount from the customer's tap](/docs/stablecoins/headless-integration/wallets#4-mount-from-the-customers-tap).
+Apple Pay uses the same call with an `applePay:` argument — see [Wallets → Mount from the customer's tap](/docs/stablecoins/headless-integration/wallets#4-mount-from-the-customer’s-tap).
 
 Keep the handle until a terminal callback. Releasing it tears the surface down, and `handle.unmount()` does the same on demand. Neither delivers a callback.
 

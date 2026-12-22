@@ -101,7 +101,7 @@ Mercuryo, Banxa and Stripe present Apple Pay under your own merchant identifier,
 **You will need:**
 
 - An Apple Developer account with admin rights on your team
-- The payment processing CSR, which your Meld representative provides. For Stripe, see [Stripe's certificate](#stripes-certificate)
+- The payment processing CSR, which your Meld representative provides. For Stripe, see [Stripe's certificate](#stripe’s-certificate)
 - Xcode, to add the capability and regenerate provisioning profiles
 
 <Steps>
@@ -818,7 +818,7 @@ Errors use the [standard envelope](/docs/meld-api/error-responses). Unless the t
 
 | HTTP | `code` | Cause | What to do |
 | --- | --- | --- | --- |
-| `400` | `PAYMENT_METHOD_NOT_SUPPORTED` | No headless route for this method, provider, country, currency pair and network. For Stripe Apple Pay, also: the integration's keys don't match its environment, or Meld has no Stripe merchant identifier for you in this environment | Re-quote with `integrationMode=HEADLESS` and send its values unchanged, or offer another method. For Stripe, see [Stripe's certificate](#stripes-certificate) |
+| `400` | `PAYMENT_METHOD_NOT_SUPPORTED` | No headless route for this method, provider, country, currency pair and network. For Stripe Apple Pay, also: the integration's keys don't match its environment, or Meld has no Stripe merchant identifier for you in this environment | Re-quote with `integrationMode=HEADLESS` and send its values unchanged, or offer another method. For Stripe, see [Stripe's certificate](#stripe’s-certificate) |
 | `400` | `HEADLESS_NOT_SUPPORTED` | The order doesn't match a headless route for the provider, or headless isn't available for it on your account | Re-quote and send its values unchanged. If it persists, contact your Meld representative |
 | `400` | `INVALID_CRYPTO_CURRENCY` | Stripe only: `destinationNetworkCode` is missing. Any provider: `destinationNetworkCode` doesn't match the chain in `destinationCurrencyCode`, for example `USDC_BASE` with `ETH`. The quote returns the same error | Send the `destinationNetworkCode` you quoted with, with a new `X-Idempotency-Key` |
 | `400` | `INVALID_PAYMENT_METHOD` | Mercuryo Apple Pay: when you create the order, Meld asks Mercuryo for a fresh quote, and Mercuryo doesn't confirm that its native Apple Pay sheet can open for the customer's IP and corridor. A Mercuryo Apple Pay row in the quote doesn't rule this out. Any provider: Meld has conflicting routes for the method | For Mercuryo Apple Pay, offer a card or another row from the quote, as a new order with a new `X-Idempotency-Key` and `externalOrderId`, and don't retry Apple Pay through Mercuryo for this quote. If you left out `clientIpAddress`, Mercuryo judged your server's IP: send the customer's on the next order. Otherwise, contact your Meld representative |
@@ -831,7 +831,7 @@ Errors use the [standard envelope](/docs/meld-api/error-responses). Unless the t
 | `403` | `KYC_NOT_COMPLETED` | The provider hasn't approved the customer, or the customer's Unified KYC isn't approved at the provider's [level](/docs/stablecoins/unified-kyc/kyc-levels). For Stripe on an account with Level 1 on, `errors` holds `MELD_KYC_APPROVED: LEVEL_1`, and nothing was reserved | Re-check eligibility and clear what it lists, then resend |
 | `409` | `HEADLESS_PAYMENT_OUTCOME_UNKNOWN` | Meld couldn't confirm with the provider whether the order started | Create a new order rather than retrying in a loop |
 | `422` | `CUSTOMER_NOT_PAYMENT_READY` | The customer reached a provider limit, and no order was created. `errors` names the [process](/docs/stablecoins/headless-integration/shared-flows/eligibility#provider-processes) that raises it and its state, for example `limitUpgrade: REQUIRED` | Run the process, then resend the same request. For Coinbase, see [step-up KYC](#coinbase-guest-checkout-and-step-up-kyc) |
-| `422` | `HEADLESS_PROVIDER_REJECTED` | The provider refused the order, and the order is spent. Stripe reports this as `STRIPE_HEADLESS_PROVIDER_REJECTED` | Create a new order with a new `X-Idempotency-Key` and `externalOrderId`. If `errors` lists `email: REJECTED` or `phone: REJECTED`, verify that channel again first. If every order fails, check the provider account's setup. A Coinbase customer over the weekly spending cap ends here too: don't send them to KYC, as [Coinbase's limits](#coinbases-limits) explains |
+| `422` | `HEADLESS_PROVIDER_REJECTED` | The provider refused the order, and the order is spent. Stripe reports this as `STRIPE_HEADLESS_PROVIDER_REJECTED` | Create a new order with a new `X-Idempotency-Key` and `externalOrderId`. If `errors` lists `email: REJECTED` or `phone: REJECTED`, verify that channel again first. If every order fails, check the provider account's setup. A Coinbase customer over the weekly spending cap ends here too: don't send them to KYC, as [Coinbase's limits](#coinbase’s-limits) explains |
 | `425` | `HEADLESS_PAYMENT_IN_PROGRESS` | The same request is still being processed | Retry shortly with the same `X-Idempotency-Key` |
 | `500` | `CUSTOMER_VERIFICATION_UNAVAILABLE` | Meld couldn't check the customer's verification | Retry the same request later |
 
@@ -876,7 +876,7 @@ Run one small production order per wallet and provider, on a physical device. Fo
 
 | You see | Cause | Fix |
 | --- | --- | --- |
-| Google Pay's sheet says "This merchant is having trouble accepting your payment right now", with `OR_BIBED_11` | Your app isn't approved for Google Pay's production environment, and the order runs there because your Coinbase integration is in production | Get the app approved, as in [Google Pay: your app's approval](#google-pay-your-apps-approval). Once it is, run a release build signed with your release key, under the approved application ID. Until then, test with [sandbox orders](#google-pay-in-sandbox) |
+| Google Pay's sheet says "This merchant is having trouble accepting your payment right now", with `OR_BIBED_11` | Your app isn't approved for Google Pay's production environment, and the order runs there because your Coinbase integration is in production | Get the app approved, as in [Google Pay: your app's approval](#google-pay-your-app’s-approval). Once it is, run a release build signed with your release key, under the approved application ID. Until then, test with [sandbox orders](#google-pay-in-sandbox) |
 | `onError` with `PAYMENT_METHOD_UNAVAILABLE` and `detail` `onramp_api.load_error:ERROR_CODE_GUEST_GOOGLE_PAY_NOT_SUPPORTED` | No card in Google Wallet that is tokenized on this phone and on a network Coinbase takes | Offer another method. Check readiness before you create the next order |
 | `Meld.capabilities(order).surface` is `unsupported` for a Google Pay order | The phone's WebView is older than 137 and lacks Payment Request, or the SDK doesn't know the order's protocol or version | Update Android System WebView, or the SDK |
 | `onError` with `PRESENTATION_FAILED` and `detail` `presentation_deadline` | The sheet didn't open within 8 seconds of the press | Create a new order. If it repeats, check the phone meets [Devices](#devices) |
