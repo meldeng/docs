@@ -1,16 +1,41 @@
 ---
-title: "Best Practices"
+title: "Best practices"
+description: "The integration choices that most affect how many of your users complete a purchase with the White-Label API."
 ---
 
-This page outlines the best practices for building your own UI, especially to maximize user conversion.
+Use this page as a checklist when you build your own UI on the White-Label API. Each item links to the page with the full details.
 
-Do
+## Help Meld recognize returning users
 
-- Tie each user to a customerId (Meld generated) or externalCustomerId (your own reference id).
-- Pass in the customerId or externalCustomerId when asking for quotes or making a transaction. This allows Meld to recognize a returning user and suggest onramps they've used before for highest conversion.
-- Rank quotes in your UI by rampScore (the higher the better) to optimize conversion.
-- Show all available payment methods to the user.
+- **Pass `customerId` or `externalCustomerId` on every quote and session.** Use `customerId` (Meld generated) or `externalCustomerId` (your own id). Ramp Intelligence covers buys and uses it to recognize a returning user, so the providers that worked for them before rank higher. See [Ramp Intelligence](/docs/stablecoins/white-label-api-integration/whitelabel-api-guide/ramp-intelligence).
+- **Also send the user's `walletAddress` on every buy quote.** When you don't send a customer id, Meld tries to recognize the user by their wallet instead, which doesn't work for a wallet that several users share. See [Fetch a real-time quote](/docs/stablecoins/white-label-api-integration/whitelabel-api-guide#on-ramp-flow-buy).
+- **Use one `externalCustomerId` per end user.** It identifies a single customer, so don't share one value across users. Use an opaque id, not an email address or phone number: it's returned in transactions and webhooks.
 
-Do not
+## Rank and show quotes
 
-- Rank quotes solely by price. What is most important is the user being able to complete the transaction, hence past conversion data should be used. Both past conversion and price are factored into rampScore.
+- **Rank quotes by `rampIntelligence.rampScore`, highest first.** Read it from the `rampIntelligence` object: on current API versions, a top-level `rampScore` is empty. It predicts how likely this user is to complete the purchase with each provider.
+- **Don't rank by price alone.** What matters most is that the user can complete the purchase.
+- **Don't hide a high-scoring quote** because its fee is higher. Familiarity usually outweighs a small price difference.
+- **Show every available payment method** for the user's country and currency, not a fixed subset. Take them from the [supported routes](/docs/stablecoins/white-label-api-integration/whitelabel-api-guide#supported-routes).
+
+## Send the user's IP
+
+- **Send the end user's public IP on quotes and sessions**: `clientIpAddress` on the quote request and `sessionData.clientIpAddress` on the session. Send one IPv4 or IPv6 address, not your server's IP. Without it, the quote uses your server's address, which providers may treat as ineligible, and some providers reject or fail the session. See [Create the widget session](/docs/stablecoins/white-label-api-integration/whitelabel-api-guide#on-ramp-flow-buy).
+
+## Create each session correctly
+
+- **Keep your API key on your backend.** Proxy every Meld call through your server, never from frontend code.
+- **Send a fresh `externalSessionId` for every session.** A reused value is rejected, and a unique one lets you match every webhook and transaction to the session that started it.
+- **Request a new quote for each purchase.** Never cache quotes, sessions or transaction state. See the [caching guide](/docs/stablecoins/white-label-api-integration/whitelabel-api-guide#api-response-caching-guide).
+
+## Show the right deposit address on sells
+
+- **Read the deposit address from `cryptoDetails.destinationWalletAddress`**, never `sourceWalletAddress` or `sessionWalletAddress`, which are the user's own wallet. Show it as a QR code and a copyable string, and tell the user to send exactly the quoted amount. A wrong address or amount loses funds. See [Off-ramp flow](/docs/stablecoins/white-label-api-integration/whitelabel-api-guide#off-ramp-flow-sell).
+
+## Track every transaction
+
+- **Verify each webhook's signature before acting on it.** See [Webhooks authentication](/docs/stablecoins/for-all-products/webhooks-authentication).
+- **Use webhooks as the trigger, then fetch the transaction.** Read the full, current record from [`GET /payments/transactions/{id}`](/api-reference/crypto/retail-ramp/payments-transactions-get) rather than relying on the webhook body alone. See [Track the transaction](/docs/stablecoins/white-label-api-integration/whitelabel-api-guide#track-the-transaction).
+- **Look a session up when no webhook arrives.** [Search transactions](/api-reference/crypto/retail-ramp/payments-transactions-search) by `externalSessionIds`. An empty result means there's no transaction for that session yet: one appears once the user starts paying with the provider. Check again later.
+- **Don't treat the `redirectUrl` return as a completed purchase.** It carries no status. Confirm the purchase from webhooks or the transaction.
+- **Treat only terminal statuses as final.** Show progress for temporary statuses, and stop polling once a status is terminal. See [Transaction statuses](/docs/stablecoins/for-all-products/transaction-statuses).

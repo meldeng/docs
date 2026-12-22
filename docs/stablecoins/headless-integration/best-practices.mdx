@@ -1,0 +1,39 @@
+---
+title: "Best practices"
+description: "A checklist for headless card and wallet integrations."
+---
+
+Use this page as a checklist for a headless card or wallet integration. Each item links to the page with the full details. Transfers work differently, with no quote and no Meld SDK: follow the [Transfers](/docs/stablecoins/headless-integration/transfers) guide.
+
+## Before the first order
+
+- **Set up webhooks before KYC**, so you receive customer KYC events as well as transaction events. See [Configure webhooks](/docs/stablecoins/headless-integration/shared-flows/configure-webhooks).
+- **Verify the customer through Unified KYC before their first order** with a provider that takes verification from Meld. Name each provider that takes a KYC share in `targetServiceProviders`. A provider you leave out refuses the order. See [Before you start](/docs/stablecoins/headless-integration#before-you-start).
+- **Sync the customer's email onto the Meld customer before the first order.** Some providers reject an order without one.
+
+## Quotes and requirements
+
+- **Quote before every order, and ask for headless quotes.** Send `integrationMode=HEADLESS` with the `Meld-Version: 2026-05-01` header. An older version silently ignores `integrationMode` and returns widget quotes. See [Quotes](/docs/stablecoins/headless-integration/shared-flows/quotes).
+- **Pass `customerId` on every quote**, so ramp intelligence and previously-used scoring apply.
+- **Send `destinationNetworkCode` on the quote, and the same value on the order.** Some providers return a headless quote only when you send it.
+- **When a quote row carries `customerKyc`, branch only on `reachable === false`.** It means the customer must be verified before that provider takes them: show the row with a verification step, or prefer another row. See [Customer readiness on each row](/docs/stablecoins/headless-integration/shared-flows/quotes#customer-readiness-on-each-row).
+- **Check the requirements for the whole order, then check again just before you create it.** Create the order when `eligible` is `true` or absent. When it's `false`, clear the listed steps or offer another provider. See [Check the requirements](/docs/stablecoins/headless-integration/shared-flows/eligibility#check-the-requirements).
+
+## Requirements sessions
+
+- **Create the requirements session on your backend**, only for the signed-in customer, and return it to your app unchanged. Create a new session each time the customer starts. See [Customer requirements](/docs/stablecoins/headless-integration/sdks/customer-requirements).
+- **Never log or store a session `token` or a step's `url`.** Both give access to the customer's own flow.
+- **On the web, proxy the SDK's calls without adding your API key**, and never log request or response bodies. See [On the web, proxy the calls](/docs/stablecoins/headless-integration/sdks/customer-requirements#on-the-web-proxy-the-calls).
+
+## Creating the order
+
+- **Send `X-Idempotency-Key` on order creation, and reuse it when you retry the same request.** A repeated key returns the original order instead of creating a second one.
+- **Use a fresh `externalOrderId` for each new order.** It must be unique per account, and a reused one is rejected. See [External order IDs and idempotency](/docs/stablecoins/headless-integration#external-order-ids-and-idempotency).
+- **Pass the whole order response to the [Meld SDK](/docs/stablecoins/headless-integration/sdks).** Don't read individual fields to decide what to render. See [The order model](/docs/stablecoins/headless-integration#the-order-model).
+
+## Tracking
+
+- **Verify each webhook's signature before acting on it.** See [Webhooks authentication](/docs/stablecoins/for-all-products/webhooks-authentication).
+- **Store the order `id` from order creation.** The transaction is created after the order, so join the order to the first `TRANSACTION_CRYPTO_PENDING` you receive for that customer. From then on, correlate on `paymentTransactionId`, and fetch the full transaction. See [Correlating an event to your order](/docs/stablecoins/headless-integration/shared-flows/configure-webhooks#correlating-an-event-to-your-order).
+- **Use an opaque `externalCustomerId`**, not an email address or phone number. It's returned in transactions and webhooks.
+- **Treat only terminal statuses as final.** See [Transaction statuses](/docs/stablecoins/for-all-products/transaction-statuses).
