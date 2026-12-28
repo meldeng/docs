@@ -120,7 +120,7 @@ curl --location --request POST '{api_base_url}/notifications/webhooks' \
   --header 'Content-Type: application/json' \
   --data-raw '{
     "name": "sample-webhook-profile-name",
-    "url": "https://a875ba2afae4f7792f48c28cd16e72b8.m.pipedream.net",
+    "url": "https://example.com/webhooks/meld",
     "eventTypes": ["BANK_LINKING_ACCOUNTS_UPDATED",
         "BANK_LINKING_TRANSACTIONS_AGGREGATED"]
   }'
@@ -134,8 +134,8 @@ Sample response:
     "accountId": "Qg5735bhbj8RnyJ2G5urbfBsAncbTX",
     "name": "sample-webhook-profile-name",
     "status": "ACTIVE",
-    "url": "https://a875ba2afae4f7792f48c28cd16e72b8.m.pipedream.net",
-    "secret": "aUAMGr4swsCJ2JoBV2JsyLzdh1somQH9QM2ibzGByK9iky4Jg21eG",
+    "url": "https://example.com/webhooks/meld",
+    "secret": "<YOUR_WEBHOOK_SECRET>",
     "eventVersion": "2022-01-31",
     "eventTypes": null
 }
