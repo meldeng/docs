@@ -4,7 +4,7 @@ sidebarTitle: "Theming"
 description: "Match Banxa's card form to your app with one theme object: five colors, the corner radius, and the font."
 ---
 
-Pass a `theme` when you mount an order, and Banxa's card form takes your colors, corner radius and font. It is one object, the same on all four SDKs. With no theme, the form keeps the provider's default look.
+Pass a `theme` when you mount an order, and Banxa's card form takes your colors, corner radius and font. It is one object, the same on all four SDKs. With no theme, the form keeps the provider's default look. On the web, the Web SDK release that adds theming also gives the unthemed form Primer's default styling, where earlier releases left it bare.
 
 | Platform | Package | Guide |
 | --- | --- | --- |
@@ -117,17 +117,18 @@ A hex color is `#RGB`, `#RGBA`, `#RRGGBB` or `#RRGGBBAA`. Other notations, such 
 
 ## What each platform applies
 
-Colors and the corner radius apply everywhere. The font depends on how the platform draws the form.
+The web and Android forms take every value. iOS draws Primer's native form, which takes most colors and rounds only the pay button.
 
 | Platform | How the form is drawn | Colors | Corner radius | Font |
 | --- | --- | --- | --- | --- |
 | Web | Banxa's component, in the element you pass | Yes | Yes | Yes, a font your page has loaded |
 | Android | The same component, in a `WebView` | Yes | Yes | Yes, a font the `WebView` can resolve. A font bundled in your app is not loaded |
-| iOS | Primer's native card form, in its own modal | Yes | Yes, on the fields and the pay button | No. The form keeps the system font |
-| React Native | The iOS or the Android form above | Yes | Yes | On Android only |
+| iOS | Primer's native card form, in its own modal | Yes, except `border` | On the pay button only | No. The form keeps the system font |
+| React Native | The iOS or the Android form above | As on that platform | As on that platform | On Android only |
 
-On iOS, two things follow from the native form:
+On iOS, these follow from the native form:
 
+- **`colors.border` has no visible effect.** The native form underlines its fields in the `primary` color instead of drawing a border, so the corner radius shows on the pay button only.
 - **A color you set is fixed.** It no longer follows the device's light or dark appearance, so set `background` and `text` together.
 - **The pay button's label keeps Primer's own color**: white in light appearance, dark in dark appearance. Check your `primary` against both.
 
@@ -143,6 +144,8 @@ The SDK reports each skipped value once, by name:
 | iOS | The unified log: subsystem `io.meld.sdk`, category `Theme` |
 | Android | Logcat: tag `MeldSDK`, at warning level |
 
+One case is skipped without a log line: a value of the wrong type in a theme built from untyped data, such as `borderRadius: '12px'` in React Native, or in a dictionary or map you turn into a `MeldTheme` on iOS or Android. The Web SDK warns about it like any other value.
+
 ## When the theme is read
 
 The SDK reads the theme once, when the order mounts. Changing the object afterward, or the React Native prop, doesn't restyle or restart a form that is already on screen. The new values apply to the next order you mount.
@@ -153,5 +156,7 @@ That is deliberate: a theme that changes mid-payment, such as a switch to dark m
 
 - **The order isn't a Banxa card order.** Other providers' forms and the wallet sheets ignore the theme.
 - **A color isn't hex.** `red`, `rgb(225, 29, 72)` and `#12345` are all skipped. Look for the line the SDK logs, as in [Invalid values](#invalid-values).
+- **A value has the wrong type.** In React Native, `borderRadius: '12px'` is ignored without a log line. Pass a number.
+- **It's `colors.border` or the field corners on iOS.** The native form doesn't draw them. See [What each platform applies](#what-each-platform-applies).
 - **The font isn't available.** On the web, your page has to load it. On Android, the `WebView` has to resolve it. On iOS, the font is never applied.
 - **The SDK was released before theming.** An older Web SDK ignores the `theme` key. In React Native, a JavaScript-only update running on an app binary built before theming still mounts the form and ignores the prop.
