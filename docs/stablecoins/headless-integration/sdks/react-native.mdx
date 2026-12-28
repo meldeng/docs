@@ -140,6 +140,8 @@ Keep the component mounted until a terminal callback. Unmounting tears the surfa
 
 On Android, from React Native SDK 0.10.0, an order with `embeddable: false` mounts on the app's Activity, so the payment survives the component leaving the screen, for example behind a pushed screen. Before 0.10.0, keep the component on screen until a terminal callback: the payment ends when it leaves. Giving the component a different order tears down the old mount, drops its late callbacks and mounts the new one, on iOS and, from 0.10.0, on Android.
 
+To match Banxa's card form to your app, pass a `theme` prop: see [Theming](/docs/stablecoins/headless-integration/sdks/theming).
+
 ---
 
 ## Apple Pay
