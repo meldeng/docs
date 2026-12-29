@@ -400,10 +400,15 @@ CRYPTO_DESCRIPTION_REWRITES = (
 
 # The export calls the provider mappings Meld's internal shape. Partners can request them, so say what they return.
 NETWORK_PARTNER_DESCRIPTION_REWRITES = (
-    ("the response is Meld's internal mapping shape: each field adds", "each field adds"),
+    (
+        "the response is Meld's internal mapping shape: each field adds `providerPath` and `providerValues`, "
+        "and the provider's `bankCode` is listed as derived.",
+        "the response adds `providerPath` and `providerValues` to the fields that have them, "
+        "and lists the provider's `bankCode` as derived.",
+    ),
     (
         "Return Meld's internal mapping shape: providerPath, providerValues and the derived bankCode.",
-        "Also return each field's `providerPath` and `providerValues`, and the derived `bankCode`.",
+        "Also return `providerPath` and `providerValues` on the fields that have them, and the derived `bankCode`.",
     ),
     ("Internal mapping shape (serviceProvider", "Provider mappings (serviceProvider"),
 )
