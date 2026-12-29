@@ -107,6 +107,15 @@ def build_version_entry(version_key: str, docs_tab: dict, is_default: bool) -> d
     return entry
 
 
+def merge_redirects(template_redirects: list, current_redirects: list) -> list:
+    """Keep redirects added straight to docs.json, which the template does not have yet."""
+    known = {redirect["source"] for redirect in template_redirects}
+    extra = [redirect for redirect in current_redirects if redirect["source"] not in known]
+    for redirect in extra:
+        print(f"  WARNING docs.json redirect {redirect['source']} is not in the template: kept")
+    return template_redirects + extra
+
+
 def validate_openapi_sources(repo_root: Path):
     missing = []
     for version_key in PUBLIC_VERSION_ORDER:
@@ -136,6 +145,11 @@ def main():
     validate_openapi_sources(repo_root)
 
     generated = {key: value for key, value in template_docs.items() if key != "navigation"}
+    if docs_path.exists():
+        current_docs = json.loads(docs_path.read_text(encoding="utf-8"))
+        redirects = merge_redirects(generated.get("redirects", []), current_docs.get("redirects", []))
+        if redirects:
+            generated["redirects"] = redirects
     generated["navigation"] = {
         "versions": [
             build_version_entry(version_key, docs_tab, is_default=(index == 0))
