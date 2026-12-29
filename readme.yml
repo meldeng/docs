@@ -472,6 +472,11 @@ payment-http:
               - post
             tags:
               - Retail Ramp
+          /crypto/session/widget/transactions/{transactionId}:
+            methods:
+              - post
+            tags:
+              - Retail Ramp
           /payments/transactions/{id}:
             methods:
               - get
