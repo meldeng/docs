@@ -6,12 +6,14 @@ description: "Match Banxa's card form to your app with one theme object: five co
 
 Pass a `theme` when you mount an order, and Banxa's card form takes your colors, corner radius and font. It is one object, the same on all four SDKs. With no theme, the form keeps the provider's default look. On the web, the Web SDK release that adds theming also gives the unthemed form Primer's default styling, where earlier releases left it bare.
 
-| Platform | Package | Guide |
-| --- | --- | --- |
-| Web | `@meldcrypto/sdk` | [Web SDK](/docs/stablecoins/headless-integration/sdks/web) |
-| iOS | `MeldSDK` | [iOS SDK](/docs/stablecoins/headless-integration/sdks/ios) |
-| Android | `io.meld:meldsdk` | [Android SDK](/docs/stablecoins/headless-integration/sdks/android) |
-| React Native | `@meldcrypto/react-native-sdk` | [React Native SDK](/docs/stablecoins/headless-integration/sdks/react-native) |
+| Platform | Package | Theming from | Guide |
+| --- | --- | --- | --- |
+| Web | `@meldcrypto/sdk` | Not released yet | [Web SDK](/docs/stablecoins/headless-integration/sdks/web) |
+| iOS | `MeldSDK` | 0.14.0 | [iOS SDK](/docs/stablecoins/headless-integration/sdks/ios) |
+| Android | `io.meld:meldsdk` | 0.12.0 | [Android SDK](/docs/stablecoins/headless-integration/sdks/android) |
+| React Native | `@meldcrypto/react-native-sdk` | Not released yet | [React Native SDK](/docs/stablecoins/headless-integration/sdks/react-native) |
+
+The guides install earlier versions, so raise yours to at least the one in the table. On iOS and Android an earlier version has no `MeldTheme` and your code won't compile. On the web and React Native an earlier version ignores the theme.
 
 ---
 
@@ -159,4 +161,4 @@ That is deliberate: a theme that changes mid-payment, such as a switch to dark m
 - **A value has the wrong type.** In React Native, `borderRadius: '12px'` is ignored without a log line. Pass a number.
 - **It's `colors.border` or the field corners on iOS.** The native form doesn't draw them. See [What each platform applies](#what-each-platform-applies).
 - **The font isn't available.** On the web, your page has to load it. On Android, the `WebView` has to resolve it. On iOS, the font is never applied.
-- **The SDK was released before theming.** An older Web SDK ignores the `theme` key. In React Native, a JavaScript-only update running on an app binary built before theming still mounts the form and ignores the prop.
+- **The SDK was released before theming.** The table at the top of this page gives the first version with theming on each platform. An older Web SDK ignores the `theme` key. In React Native, a JavaScript-only update running on an app binary built before theming still mounts the form and ignores the prop.
