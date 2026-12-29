@@ -98,7 +98,7 @@ def get_configs(service):
         return configs
     except Exception as e:
         print(f"ERROR: config file missing or invalid!|Error: {e}")
-        sys.exit()
+        sys.exit(1)
 
 
 '''
@@ -118,7 +118,8 @@ def get_meld_oas_file(env, configs, version, service):
 
     if response.status_code == 200:
         print(f"SUCCESS: retrieved Meld {service} OAS file for {version}. from: {url}")
-    elif response.status_code == 404 or response.status_code == 500:
+    # Every service has an unversioned OAS file, so an error for that one is an outage, not a missing version.
+    elif response.status_code in (404, 500) and version != 'unversioned':
         print(f"WARN: no Meld {service} OAS file for {version}| Code: {response.status_code}|{response.text}")
         # This scenario may be where the service does NOT have this OAS version.  We return an empty dynamic
         # multi-level dict to go thru the rest of the flow & generate an OAS file from the latest existing version
@@ -126,7 +127,7 @@ def get_meld_oas_file(env, configs, version, service):
         return defaultdict(lambda: defaultdict(dict))
     else:
         print(f"ERROR: retrieving Meld {service} OAS file for {version}| Code: {response.status_code}|{response.text}")
-        sys.exit()
+        sys.exit(1)
 
     return response.json()
 
@@ -695,6 +696,7 @@ def main():
         
         print(f"Processing {len(services)} services: {', '.join([s.replace('-http', '') for s in services])}")
         
+        failed_services = []
         for service in services:
             print(f"\nProcessing service: {service.replace('-http', '')}")
             configs = get_configs(service)
@@ -739,7 +741,13 @@ def main():
                 print(f"Exception type: {type(e).__name__}")
                 print(f"Full traceback:")
                 traceback.print_exc()
+                failed_services.append(service)
                 continue
+
+        # Fail the sync: a partial set of OAS files must not reach a PR.
+        if failed_services:
+            print(f"ERROR: no complete OAS files for: {', '.join(failed_services)}")
+            sys.exit(1)
 
         return
     except Exception as e:
