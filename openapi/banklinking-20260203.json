@@ -1800,210 +1800,6 @@
   },
   "components": {
     "schemas": {
-      "SearchServiceProviderInstitutionRequest": {
-        "type": "object",
-        "properties": {
-          "serviceProvider": {
-            "type": "string",
-            "description": "Service provider to search by",
-            "enum": [
-              "ACROSS",
-              "ALCHEMYPAY",
-              "APPLEPAY",
-              "BANXA",
-              "BINANCECONNECT",
-              "BINANCEPAY",
-              "BLOCKCHAINDOTCOM",
-              "BRALE",
-              "BTCDIRECT",
-              "COINBASEPAY",
-              "COINME",
-              "DLOCAL",
-              "DUENETWORK",
-              "ELDORADO",
-              "FINICITY",
-              "FLASHNET",
-              "FONBNK",
-              "GUARDARIAN",
-              "KOYWE",
-              "KRYPTONIM",
-              "MERCURYO",
-              "MX",
-              "NOAH",
-              "ONMETA",
-              "ONRAMPMONEY",
-              "PAYBIS",
-              "PAYPAL",
-              "PLAID",
-              "RAMPNOW",
-              "REVOLUT",
-              "ROBINHOOD",
-              "SALTEDGE",
-              "SALTEDGEPARTNERS",
-              "STRIPE",
-              "SUMSUB",
-              "SWAPPED",
-              "TOPPER",
-              "TRANSAK",
-              "TZERO",
-              "UNLIMIT",
-              "UPHOLD",
-              "YELLOWCARD"
-            ]
-          },
-          "serviceProviderInstitutionId": {
-            "type": "string",
-            "description": "Service provider institution id to search by",
-            "minLength": 1
-          }
-        },
-        "required": [
-          "serviceProvider",
-          "serviceProviderInstitutionId"
-        ]
-      },
-      "ErrorResponse": {
-        "type": "object",
-        "properties": {
-          "code": {
-            "type": "string"
-          },
-          "displayMessage": {
-            "type": "string"
-          },
-          "errors": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            }
-          },
-          "message": {
-            "type": "string"
-          },
-          "requestId": {
-            "type": "string"
-          },
-          "serviceProviderDetails": {
-            "type": "object",
-            "additionalProperties": {}
-          },
-          "timestamp": {
-            "type": "string",
-            "format": "date-time"
-          }
-        }
-      },
-      "Images": {
-        "type": "object",
-        "properties": {
-          "icon": {
-            "type": "string",
-            "description": "Url of the icon image for the institution"
-          },
-          "tile": {
-            "type": "string",
-            "description": "Url of the tile image for the institution"
-          },
-          "wide": {
-            "type": "string",
-            "description": "Url of the wide image for the institution"
-          }
-        }
-      },
-      "Institution": {
-        "type": "object",
-        "properties": {
-          "aliases": {
-            "type": "array",
-            "description": "List of aliases for the institution",
-            "items": {
-              "type": "string"
-            }
-          },
-          "domain": {
-            "type": "string",
-            "description": "Base url for the institution"
-          },
-          "id": {
-            "type": "string",
-            "description": "Institution's Meld Id"
-          },
-          "images": {
-            "description": "Images",
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/Images"
-              }
-            ]
-          },
-          "isTest": {
-            "type": "boolean",
-            "description": "If the institution is a test institution"
-          },
-          "key": {
-            "type": "string",
-            "description": "The key of the institution in the paginated list of results"
-          },
-          "name": {
-            "type": "string",
-            "description": "Name"
-          },
-          "providers": {
-            "type": "object",
-            "additionalProperties": {
-              "$ref": "#/components/schemas/Provider"
-            },
-            "description": "Mapped service provider institutions"
-          },
-          "rank": {
-            "type": "integer",
-            "format": "int32",
-            "description": "Institution's popularity score, which is used to rank institutions in the bank linking connect widget"
-          },
-          "subName": {
-            "type": "string",
-            "description": "Alternate name that may be provided by the service provider"
-          },
-          "type": {
-            "type": "string",
-            "description": "Type of the institution"
-          }
-        }
-      },
-      "Provider": {
-        "type": "object",
-        "properties": {
-          "categories": {
-            "type": "array",
-            "description": "Supported categories",
-            "items": {
-              "type": "string"
-            }
-          },
-          "id": {
-            "type": "string",
-            "description": "Service provider's id for the institution"
-          },
-          "oauth": {
-            "type": "boolean",
-            "description": "Supports OAuth"
-          },
-          "products": {
-            "type": "array",
-            "description": "Supported products",
-            "items": {
-              "type": "string"
-            }
-          },
-          "regions": {
-            "type": "array",
-            "description": "Supported regions",
-            "items": {
-              "type": "string"
-            }
-          }
-        }
-      },
       "PublishResponse": {
         "type": "object",
         "properties": {
@@ -2192,12 +1988,15 @@
                     "DUENETWORK",
                     "ELDORADO",
                     "FINICITY",
+                    "FINMO",
                     "FLASHNET",
                     "FONBNK",
                     "GUARDARIAN",
                     "KOYWE",
                     "KRYPTONIM",
+                    "LIGHTSPARK",
                     "MERCURYO",
+                    "MONEYGRAM",
                     "MX",
                     "NOAH",
                     "ONMETA",
@@ -2470,12 +2269,15 @@
                   "DUENETWORK",
                   "ELDORADO",
                   "FINICITY",
+                  "FINMO",
                   "FLASHNET",
                   "FONBNK",
                   "GUARDARIAN",
                   "KOYWE",
                   "KRYPTONIM",
+                  "LIGHTSPARK",
                   "MERCURYO",
+                  "MONEYGRAM",
                   "MX",
                   "NOAH",
                   "ONMETA",
@@ -2618,6 +2420,37 @@
         "required": [
           "products"
         ]
+      },
+      "ErrorResponse": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "displayMessage": {
+            "type": "string"
+          },
+          "errors": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "message": {
+            "type": "string"
+          },
+          "requestId": {
+            "type": "string"
+          },
+          "serviceProviderDetails": {
+            "type": "object",
+            "additionalProperties": {}
+          },
+          "timestamp": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
       },
       "ConnectionAddProductsResponse": {
         "type": "object",
@@ -3136,12 +2969,15 @@
               "DUENETWORK",
               "ELDORADO",
               "FINICITY",
+              "FINMO",
               "FLASHNET",
               "FONBNK",
               "GUARDARIAN",
               "KOYWE",
               "KRYPTONIM",
+              "LIGHTSPARK",
               "MERCURYO",
+              "MONEYGRAM",
               "MX",
               "NOAH",
               "ONMETA",
@@ -3203,12 +3039,15 @@
                 "DUENETWORK",
                 "ELDORADO",
                 "FINICITY",
+                "FINMO",
                 "FLASHNET",
                 "FONBNK",
                 "GUARDARIAN",
                 "KOYWE",
                 "KRYPTONIM",
+                "LIGHTSPARK",
                 "MERCURYO",
+                "MONEYGRAM",
                 "MX",
                 "NOAH",
                 "ONMETA",
@@ -3305,12 +3144,15 @@
               "DUENETWORK",
               "ELDORADO",
               "FINICITY",
+              "FINMO",
               "FLASHNET",
               "FONBNK",
               "GUARDARIAN",
               "KOYWE",
               "KRYPTONIM",
+              "LIGHTSPARK",
               "MERCURYO",
+              "MONEYGRAM",
               "MX",
               "NOAH",
               "ONMETA",
@@ -3628,23 +3470,264 @@
           }
         }
       },
-      "UpdateFinancialAccountTransactionRequest": {
+      "RoutingProfileUpdateRequest": {
+        "type": "object",
+        "properties": {
+          "actionDefault": {
+            "type": "boolean",
+            "description": "Whether this is the default profile for the account"
+          },
+          "definition": {
+            "description": "New routing definition",
+            "oneOf": [
+              {
+                "title": "RuleRoutingDefinition",
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/RuleRoutingDefinition"
+                  }
+                ]
+              }
+            ]
+          },
+          "name": {
+            "type": "string",
+            "description": "New name for the profile"
+          }
+        }
+      },
+      "Images": {
+        "type": "object",
+        "properties": {
+          "icon": {
+            "type": "string",
+            "description": "Url of the icon image for the institution"
+          },
+          "tile": {
+            "type": "string",
+            "description": "Url of the tile image for the institution"
+          },
+          "wide": {
+            "type": "string",
+            "description": "Url of the wide image for the institution"
+          }
+        }
+      },
+      "Institution": {
+        "type": "object",
+        "properties": {
+          "aliases": {
+            "type": "array",
+            "description": "List of aliases for the institution",
+            "items": {
+              "type": "string"
+            }
+          },
+          "domain": {
+            "type": "string",
+            "description": "Base url for the institution"
+          },
+          "id": {
+            "type": "string",
+            "description": "Institution's Meld Id"
+          },
+          "images": {
+            "description": "Images",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Images"
+              }
+            ]
+          },
+          "isTest": {
+            "type": "boolean",
+            "description": "If the institution is a test institution"
+          },
+          "key": {
+            "type": "string",
+            "description": "The key of the institution in the paginated list of results"
+          },
+          "name": {
+            "type": "string",
+            "description": "Name"
+          },
+          "providers": {
+            "type": "object",
+            "additionalProperties": {
+              "$ref": "#/components/schemas/Provider"
+            },
+            "description": "Mapped service provider institutions"
+          },
+          "rank": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Institution's popularity score, which is used to rank institutions in the bank linking connect widget"
+          },
+          "subName": {
+            "type": "string",
+            "description": "Alternate name that may be provided by the service provider"
+          },
+          "type": {
+            "type": "string",
+            "description": "Type of the institution"
+          }
+        }
+      },
+      "InstitutionPage": {
+        "type": "object",
+        "properties": {
+          "count": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Number of institutions returned."
+          },
+          "institutions": {
+            "type": "array",
+            "description": "Institutions",
+            "items": {
+              "$ref": "#/components/schemas/Institution"
+            }
+          },
+          "remaining": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Number of remaining institutions before/after this page, depending the direction this page was selected."
+          }
+        }
+      },
+      "Provider": {
+        "type": "object",
+        "properties": {
+          "categories": {
+            "type": "array",
+            "description": "Supported categories",
+            "items": {
+              "type": "string"
+            }
+          },
+          "id": {
+            "type": "string",
+            "description": "Service provider's id for the institution"
+          },
+          "oauth": {
+            "type": "boolean",
+            "description": "Supports OAuth"
+          },
+          "products": {
+            "type": "array",
+            "description": "Supported products",
+            "items": {
+              "type": "string"
+            }
+          },
+          "regions": {
+            "type": "array",
+            "description": "Supported regions",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "AlgoliaSnapshot": {
+        "type": "object",
+        "properties": {
+          "env": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          }
+        }
+      },
+      "AlgoliaInstitution": {
+        "type": "object",
+        "properties": {
+          "_tags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "aliases": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "domain": {
+            "type": "string"
+          },
+          "filters": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "id": {
+            "type": "string"
+          },
+          "images": {
+            "$ref": "#/components/schemas/Images"
+          },
+          "is_test": {
+            "type": "boolean"
+          },
+          "name": {
+            "type": "string"
+          },
+          "notes": {
+            "type": "string"
+          },
+          "objectID": {
+            "type": "string"
+          },
+          "providers": {
+            "type": "object",
+            "additionalProperties": {
+              "$ref": "#/components/schemas/Provider"
+            }
+          },
+          "rank": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "sub_name": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string"
+          }
+        }
+      },
+      "PropertyCount": {
+        "type": "object",
+        "properties": {
+          "institutionTypes": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Institution types"
+          },
+          "institutions": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Institution count"
+          }
+        }
+      },
+      "VerifyAccessProfileResponse": {
         "type": "object",
         "properties": {
           "status": {
             "type": "string",
-            "description": "Financial account transaction's status.",
+            "description": "The status of the access profile",
             "enum": [
-              "PENDING",
-              "POSTED",
-              "SHADOW",
-              "EXPIRED"
+              "VALID",
+              "INVALID",
+              "NOT_SUPPORTED"
             ]
           }
-        },
-        "required": [
-          "status"
-        ]
+        }
       },
       "FinancialAccountTransaction": {
         "type": "object",
@@ -3756,154 +3839,6 @@
           }
         }
       },
-      "RoutingProfileUpdateRequest": {
-        "type": "object",
-        "properties": {
-          "actionDefault": {
-            "type": "boolean",
-            "description": "Whether this is the default profile for the account"
-          },
-          "definition": {
-            "description": "New routing definition",
-            "oneOf": [
-              {
-                "title": "RuleRoutingDefinition",
-                "allOf": [
-                  {
-                    "$ref": "#/components/schemas/RuleRoutingDefinition"
-                  }
-                ]
-              }
-            ]
-          },
-          "name": {
-            "type": "string",
-            "description": "New name for the profile"
-          }
-        }
-      },
-      "InstitutionPage": {
-        "type": "object",
-        "properties": {
-          "count": {
-            "type": "integer",
-            "format": "int32",
-            "description": "Number of institutions returned."
-          },
-          "institutions": {
-            "type": "array",
-            "description": "Institutions",
-            "items": {
-              "$ref": "#/components/schemas/Institution"
-            }
-          },
-          "remaining": {
-            "type": "integer",
-            "format": "int32",
-            "description": "Number of remaining institutions before/after this page, depending the direction this page was selected."
-          }
-        }
-      },
-      "AlgoliaSnapshot": {
-        "type": "object",
-        "properties": {
-          "env": {
-            "type": "string"
-          },
-          "name": {
-            "type": "string"
-          }
-        }
-      },
-      "AlgoliaInstitution": {
-        "type": "object",
-        "properties": {
-          "_tags": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            }
-          },
-          "aliases": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            }
-          },
-          "domain": {
-            "type": "string"
-          },
-          "filters": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            }
-          },
-          "id": {
-            "type": "string"
-          },
-          "images": {
-            "$ref": "#/components/schemas/Images"
-          },
-          "is_test": {
-            "type": "boolean"
-          },
-          "name": {
-            "type": "string"
-          },
-          "notes": {
-            "type": "string"
-          },
-          "objectID": {
-            "type": "string"
-          },
-          "providers": {
-            "type": "object",
-            "additionalProperties": {
-              "$ref": "#/components/schemas/Provider"
-            }
-          },
-          "rank": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "sub_name": {
-            "type": "string"
-          },
-          "type": {
-            "type": "string"
-          }
-        }
-      },
-      "PropertyCount": {
-        "type": "object",
-        "properties": {
-          "institutionTypes": {
-            "type": "integer",
-            "format": "int64",
-            "description": "Institution types"
-          },
-          "institutions": {
-            "type": "integer",
-            "format": "int64",
-            "description": "Institution count"
-          }
-        }
-      },
-      "VerifyAccessProfileResponse": {
-        "type": "object",
-        "properties": {
-          "status": {
-            "type": "string",
-            "description": "The status of the access profile",
-            "enum": [
-              "VALID",
-              "INVALID",
-              "NOT_SUPPORTED"
-            ]
-          }
-        }
-      },
       "FinancialAccountTransactionPage": {
         "type": "object",
         "properties": {
@@ -3961,12 +3896,15 @@
               "DUENETWORK",
               "ELDORADO",
               "FINICITY",
+              "FINMO",
               "FLASHNET",
               "FONBNK",
               "GUARDARIAN",
               "KOYWE",
               "KRYPTONIM",
+              "LIGHTSPARK",
               "MERCURYO",
+              "MONEYGRAM",
               "MX",
               "NOAH",
               "ONMETA",
@@ -4460,12 +4398,15 @@
               "DUENETWORK",
               "ELDORADO",
               "FINICITY",
+              "FINMO",
               "FLASHNET",
               "FONBNK",
               "GUARDARIAN",
               "KOYWE",
               "KRYPTONIM",
+              "LIGHTSPARK",
               "MERCURYO",
+              "MONEYGRAM",
               "MX",
               "NOAH",
               "ONMETA",

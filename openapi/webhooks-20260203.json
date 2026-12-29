@@ -324,6 +324,19 @@
             }
           },
           {
+            "name": "status",
+            "in": "query",
+            "description": "Only return webhook profiles with this status. Default: all statuses.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "ACTIVE",
+                "DISABLED"
+              ]
+            }
+          },
+          {
             "name": "before",
             "in": "query",
             "description": "Unique key corresponding to a webhook profile's position in the paginated list of results -- used to indicate that only profiles residing before this key will be retrieved.\n\nEach webhook profile carries a unique key. Reference [Pagination](https://docs.meld.io/docs/pagination)\n\nThe ***before*** and ***after*** fields cannot be used in the same request.",

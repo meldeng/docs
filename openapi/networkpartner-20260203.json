@@ -10,6 +10,53 @@
           "BUSINESS"
         ]
       },
+      "Bank": {
+        "description": "One Meld bank",
+        "type": "object",
+        "properties": {
+          "countryCode": {
+            "type": "string",
+            "description": "Country code",
+            "examples": [
+              "CO"
+            ]
+          },
+          "code": {
+            "type": "string",
+            "description": "Stable Meld bank code. Send as bankIdentifier.value with type BANK_DIRECTORY_CODE.",
+            "examples": [
+              "BANCOLOMBIA"
+            ]
+          },
+          "name": {
+            "type": "string",
+            "description": "Bank name",
+            "examples": [
+              "Bancolombia"
+            ]
+          },
+          "nationalCode": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The country's clearing code for this bank (Colombia ACH, Peru CCI, Costa Rica SINPE), with the scheme's leading zeros. Send as bankIdentifier.value with type NATIONAL_BANK_CODE. Omitted where the country has no national scheme or Meld has not sourced the code.",
+            "examples": [
+              "007"
+            ]
+          },
+          "swiftBic": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The bank's 8-character SWIFT BIC. Send as bankIdentifier.value with type SWIFT_BIC (8 or 11 characters; a branch suffix names the same bank). Omitted when unknown.",
+            "examples": [
+              "COLOCOBM"
+            ]
+          }
+        }
+      },
       "CardRenderMode": {
         "description": "How a headless integration renders the provider's payment-collection surface. Applies only to headless CREDIT_DEBIT_CARD and APPLE_PAY payment methods; null for every other method.",
         "type": "string",
@@ -278,16 +325,23 @@
         "properties": {
           "key": {
             "type": "string",
-            "description": "Field key. Public requirements use the leaf JSON property for nested fields (`city`); admin catalog endpoints return the catalog PK (`beneficiaryAddress.city`) so upsert/delete stay copy-pasteable.",
+            "description": "Field key. A nested field's key is its path in dot notation: `beneficiaryAddress.city` is `{ \"beneficiaryAddress\": { \"city\": \"Santo Domingo\" } }`.",
             "examples": [
-              "accountNumber"
+              "beneficiaryAddress.city"
             ]
           },
           "label": {
             "type": "string",
-            "description": "Human-readable label",
+            "description": "Short display name",
             "examples": [
               "Account number"
+            ]
+          },
+          "description": {
+            "type": "string",
+            "description": "How to fill in the field: format, where to find the value, and what Meld does with it",
+            "examples": [
+              "The bank account number, without spaces or dashes."
             ]
           },
           "fieldType": {
@@ -302,13 +356,6 @@
               }
             ]
           },
-          "parentKey": {
-            "type": "string",
-            "description": "Parent JSON object name. Nested fields sit under `parentKey`, e.g. `{ \"beneficiaryAddress\": { \"city\": \"Santo Domingo\" } }`.",
-            "examples": [
-              "beneficiaryAddress"
-            ]
-          },
           "required": {
             "type": "boolean",
             "description": "Whether this field is required for the corridor. Offramp: required in payout details unless `derived` is true. Onramp: required on the receiving-bank / deposit-instruction projection.",
@@ -318,7 +365,7 @@
           },
           "providerPath": {
             "type": "string",
-            "description": "Provider API path for this field; null for aggregate requests (no serviceProvider). Returned on provider-scoped requests under the compatibility setting for client compatibility; send includeProviderMappings=true to keep receiving it once that compatibility mode is switched off.",
+            "description": "Provider API path for this field. Returned only when serviceProvider is set and includeProviderMappings is true.",
             "examples": [
               "financialInstitutionId"
             ]
@@ -336,7 +383,7 @@
             "items": {
               "type": "string"
             },
-            "description": "For fields with a Meld enum catalog, the accepted Meld values (CHECKING, NATIONAL_ID, \u2026), including provider codes already equal to catalog values. With serviceProvider, returns that provider's values; without it, their intersection across contributors with a closed set. Fields without a Meld catalog retain provider-native options; aggregate responses include them only when all contributors publish matching lists. An empty list means no value is accepted yet. Omission can mean no closed set or unavailable aggregate options; it does not prove unrestricted input. Fetch provider-scoped requirements for validation."
+            "description": "For fields with a Meld enum catalog, the accepted Meld values (CHECKING, NATIONAL_ID, \u2026), including provider codes already equal to catalog values. With serviceProvider, returns the provider's values after any country and holder-type policy. Without it, returns the intersection. For fields under a policy, a contributor with no list or mappings makes the intersection empty even if another offers NATIONAL_ID. Other catalogued fields intersect only closed sets. Fields without a Meld catalog retain provider-native options; aggregate responses include them only when all contributors publish matching lists. An empty list means no value is accepted yet. Omission can mean no closed set or unavailable aggregate options; it does not prove unrestricted input. Fetch provider-scoped requirements for validation."
           },
           "derived": {
             "type": "boolean",
@@ -1067,6 +1114,18 @@
           }
         }
       },
+      "Response1": {
+        "description": "Meld banks for a country",
+        "type": "object",
+        "properties": {
+          "banks": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Bank"
+            }
+          }
+        }
+      },
       "Response4": {
         "description": "Response wrapper for payment method field requirements",
         "type": "object",
@@ -1333,9 +1392,156 @@
     {
       "name": "Supported",
       "description": ""
+    },
+    {
+      "name": "Banks",
+      "description": ""
     }
   ],
   "paths": {
+    "/network-partner/banks": {
+      "get": {
+        "summary": "List Meld banks",
+        "description": "Banks a caller can name in `bankIdentifier`. `code` is the stable Meld code, sent with type `BANK_DIRECTORY_CODE`; it is not a provider code. `nationalCode` is the country's clearing code (Colombia ACH, Peru CCI, Costa Rica SINPE), sent with type `NATIONAL_BANK_CODE`. `swiftBic` is the bank's SWIFT BIC, sent with type `SWIFT_BIC`. Either is omitted when the bank has none on file. With no `serviceProvider`, a bank is returned only when every in-scope provider that has a directory for the country maps it. A provider with no rows for the country does not narrow the list. With `serviceProvider`, the list is the banks that provider maps. The account and provider scope apply in both cases. An out-of-scope provider returns an empty list. The directory is per provider and country, not per payment method.",
+        "operationId": "list-meld-banks",
+        "tags": [
+          "Banks"
+        ],
+        "parameters": [
+          {
+            "name": "Meld-Version",
+            "in": "header",
+            "description": "Dated API version to use for this request, e.g. `2026-02-03`.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "example": "2026-02-03"
+            }
+          },
+          {
+            "description": "Required country code, trimmed and uppercased",
+            "example": "CO",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "maxLength": 2,
+              "minLength": 2
+            },
+            "name": "countryCode",
+            "in": "query"
+          },
+          {
+            "description": "Optional provider filter, intersected with caller scope",
+            "example": "DLOCAL",
+            "schema": {
+              "type": "string",
+              "maxLength": 32
+            },
+            "name": "serviceProvider",
+            "in": "query"
+          },
+          {
+            "description": "Optional. Base58 encoded account id, ignored for anonymous callers. For authenticated callers, intersects identity providers with account providers. With account-header enforcement enabled, the account must belong to the caller unless the caller has an authorized administrator or service role.",
+            "name": "Meld-Account-Id",
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Meld banks in scope; an empty list is a successful lookup",
+            "content": {
+              "application/json": {
+                "examples": {},
+                "schema": {
+                  "$ref": "#/components/schemas/Response1"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Missing/invalid country or provider filter exceeds 32 characters",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid credentials",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The credentials are valid but not for this account or provider scope",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "405": {
+            "description": "The path exists but not for this method",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "406": {
+            "description": "No representation available for the requested Accept header",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Request body media type not supported",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected failure in this service",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "x-mint": {
+          "href": "/api-reference/network-partners/banks/list-meld-banks"
+        }
+      }
+    },
     "/network-partner/supported/countries": {
       "get": {
         "summary": "List supported countries",
@@ -2679,7 +2885,7 @@
     "/network-partner/supported/payment-methods/requirements": {
       "get": {
         "summary": "Search payment method field requirements",
-        "description": "Returns per-provider field requirements and provider API path mappings for a payment method. Nested field `key` values are the leaf JSON property (`city`), not the catalog PK (`beneficiaryAddress.city`); nest them under `parentKey`. When `serviceProvider` is omitted, returns one block per category + payment method + country + accountHolderType, without `serviceProvider`. `providerValues` is returned only when `serviceProvider` is set and `includeProviderMappings` is true. During a rollout, `providerPath` is returned whenever `serviceProvider` is set, with or without `includeProviderMappings`; send `includeProviderMappings=true` if you rely on it, as it will become gated the same way. Without `serviceProvider` both are omitted. For fields with a Meld enum catalog, `allowedValues` holds the Meld values that the provider's codes map to, including codes already equal to catalog values. With mappings included, `providerValues` supplies provider write codes where translation is needed. Without `serviceProvider`, catalogued options are intersected across contributors; a provider that publishes no closed set does not narrow them. Fields without a Meld catalog retain provider-native options, such as bank or country lists. Aggregate responses include those options only when all contributors publish matching lists. An empty list means no value is accepted yet. Omission can mean no closed set or unavailable aggregate options; it does not prove unrestricted input. Fetch provider-scoped requirements for validation. A field is `required` if any matching provider requires it. The response is the account-facing contract for the requested category. Offramp keys with `derived=false` are what the account sends in payout details; onramp keys are the receiving-bank fields on the deposit instruction. `derived=true` means Meld supplies the value and the caller does not send it. The provider still requires it. Omit `accountHolderType` to return both the INDIVIDUAL and BUSINESS slices. All filters are optional and can be combined; providing no filters returns the union across all stored requirements. `countryCode` must be 2 characters and `serviceProvider` and `paymentMethod` at most 32 characters; violations return `400`. Provider scope rules:\n- No authentication: results come from the global dataset; `Meld-Account-Id` is ignored.\n- Basic Auth only: results are restricted to the authenticated identity's `providers` claim. An identity without a `providers` claim, or with an empty one, is unrestricted.\n- `Meld-Account-Id` only: ignored for anonymous callers.\n- Both Basic Auth and `Meld-Account-Id`: results are restricted to the intersection of both provider sets. An account id this service has no account data for leaves the scope unchanged; a known account with no providers yields an empty scope.\n- Naming an account that does not belong to the caller returns `403` when account-header enforcement is enabled, unless the caller has an authorized administrator or service role. With enforcement in monitor mode, the request is only reported and proceeds.\n- Explicit partner filters are intersected with the resolved provider scope.\n\nExplicit `serviceProvider` filtering is intersected with the resolved provider scope.\nIf the effective provider scope contains no providers, this collection endpoint returns `200` with an empty result.",
+        "description": "Returns the fields an account sends for a payment method, per provider. A nested field's `key` is its path in dot notation: `beneficiaryAddress.city` is `{ \"beneficiaryAddress\": { \"city\": \"Santo Domingo\" } }`. `label` is a short display name and `description` explains how to fill in the field. When `serviceProvider` is omitted, returns one block per category + payment method + country + accountHolderType, without `serviceProvider`. With `serviceProvider` and `includeProviderMappings=true`, the response is Meld's internal mapping shape: each field adds `providerPath` and `providerValues`, and the provider's `bankCode` is listed as derived. For fields with a Meld enum catalog, `allowedValues` holds the Meld values that the provider's codes map to, including codes already equal to catalog values, less any value Meld does not accept for the country and holder type (a Colombian individual names NATIONAL_ID, FOREIGN_RESIDENT_ID or PASSPORT, and a Dominican or Costa Rican individual no TAX_ID); such a field is `[]` when the provider offers none of them, and without `serviceProvider` it offers only values every provider still offers. With mappings included, `providerValues` supplies provider write codes where translation is needed. Without `serviceProvider`, catalogued options are intersected across contributors. For a field with a country and holder-type policy, one provider with no list or mappings makes that intersection empty even if another offers NATIONAL_ID. For other catalogued fields, an open contributor does not narrow the intersection. Fields without a Meld catalog retain provider-native options, such as bank or country lists. Aggregate responses include those options only when all contributors publish matching lists. An empty list means no value is accepted yet. Omission can mean no closed set or unavailable aggregate options; it does not prove unrestricted input. Fetch provider-scoped requirements for validation. A field is `required` if any matching provider requires it. The response is the account-facing contract for the requested category. Offramp keys with `derived=false` are what the account sends in payout details; onramp keys are the receiving-bank fields on the deposit instruction. `derived=true` means Meld supplies the value and the caller does not send it. The provider still requires it. On an offramp order, Meld fills the account holder's type and name from the order: an individual's name fills `firstName`, `lastName` and `fullName`, and a business's name fills `companyName`. Omit `accountHolderType` to return both the INDIVIDUAL and BUSINESS slices. All filters are optional and can be combined; providing no filters returns the union across all stored requirements. `countryCode` must be 2 characters and `serviceProvider` and `paymentMethod` at most 32 characters; violations return `400`. Provider scope rules:\n- No authentication: results come from the global dataset; `Meld-Account-Id` is ignored.\n- Basic Auth only: results are restricted to the authenticated identity's `providers` claim. An identity without a `providers` claim, or with an empty one, is unrestricted.\n- `Meld-Account-Id` only: ignored for anonymous callers.\n- Both Basic Auth and `Meld-Account-Id`: results are restricted to the intersection of both provider sets. An account id this service has no account data for leaves the scope unchanged; a known account with no providers yields an empty scope.\n- Naming an account that does not belong to the caller returns `403` when account-header enforcement is enabled, unless the caller has an authorized administrator or service role. With enforcement in monitor mode, the request is only reported and proceeds.\n- Explicit partner filters are intersected with the resolved provider scope.\n\nExplicit `serviceProvider` filtering is intersected with the resolved provider scope.\nIf the effective provider scope contains no providers, this collection endpoint returns `200` with an empty result.",
         "operationId": "search-payment-method-field-requirements",
         "tags": [
           "Supported"
@@ -2722,7 +2928,7 @@
             }
           },
           {
-            "description": "Include providerValues, providerPath, and internal derived bankCode. Requires serviceProvider. Defaults to false. Provider-scoped reads also retain derived bankCode and providerPath under the existing compatibility setting.",
+            "description": "Return Meld's internal mapping shape: providerPath, providerValues and the derived bankCode. Requires serviceProvider. Defaults to false.",
             "name": "includeProviderMappings",
             "in": "query",
             "schema": {
@@ -2775,16 +2981,17 @@
                             {
                               "key": "bankIdentifier",
                               "label": "Bank",
+                              "description": "The beneficiary's bank, named by one of the identifier types bankIdentifier.type allows. Meld converts it to the code the provider expects.",
                               "fieldType": "OBJECT",
                               "required": true,
                               "displayOrder": 1,
                               "derived": false
                             },
                             {
-                              "key": "type",
+                              "key": "bankIdentifier.type",
                               "label": "Identifier type",
+                              "description": "BANK_DIRECTORY_CODE is the bank's code from GET /banks. NATIONAL_BANK_CODE is the bank's nationalCode from GET /banks, the country's clearing code. SWIFT_BIC is the bank's BIC (8 or 11 characters) in the corridor's country. allowedValues lists the types this route accepts: a country's banks may not all have a national code or BIC, as with small local cooperatives.",
                               "fieldType": "ENUM",
-                              "parentKey": "bankIdentifier",
                               "required": true,
                               "displayOrder": 1,
                               "allowedValues": [
@@ -2795,10 +3002,10 @@
                               "derived": false
                             },
                             {
-                              "key": "value",
+                              "key": "bankIdentifier.value",
                               "label": "Bank identifier value",
+                              "description": "The code itself, in the format bankIdentifier.type names.",
                               "fieldType": "STRING",
-                              "parentKey": "bankIdentifier",
                               "required": true,
                               "displayOrder": 1,
                               "derived": false
@@ -2809,7 +3016,7 @@
                     }
                   },
                   "providerMappings": {
-                    "summary": "Provider-scoped includeProviderMappings=true",
+                    "summary": "Internal mapping shape (serviceProvider and includeProviderMappings=true)",
                     "value": {
                       "requirements": [
                         {
@@ -2817,30 +3024,42 @@
                           "paymentMethod": "PAYOUT_TO_BANK",
                           "countryCode": "CO",
                           "accountHolderType": "INDIVIDUAL",
-                          "serviceProvider": "DLOCAL",
+                          "serviceProvider": "DUENETWORK",
                           "fields": [
                             {
                               "key": "bankCode",
-                              "label": "Bank code",
+                              "label": "Bank / institution code",
+                              "description": "The code that identifies the bank or institution.",
                               "fieldType": "STRING",
                               "required": true,
                               "displayOrder": 1,
                               "derived": true,
-                              "providerPath": "beneficiary.bank_account.code"
+                              "providerPath": "financialInstitutionId"
+                            },
+                            {
+                              "key": "beneficiaryAddress.city",
+                              "label": "City",
+                              "description": "City or town.",
+                              "fieldType": "STRING",
+                              "required": true,
+                              "displayOrder": 5,
+                              "derived": false,
+                              "providerPath": "address.city"
                             },
                             {
                               "key": "bankIdentifier",
                               "label": "Bank",
+                              "description": "The beneficiary's bank, named by one of the identifier types bankIdentifier.type allows. Meld converts it to the code the provider expects.",
                               "fieldType": "OBJECT",
                               "required": true,
                               "displayOrder": 1,
                               "derived": false
                             },
                             {
-                              "key": "type",
+                              "key": "bankIdentifier.type",
                               "label": "Identifier type",
+                              "description": "BANK_DIRECTORY_CODE is the bank's code from GET /banks. NATIONAL_BANK_CODE is the bank's nationalCode from GET /banks, the country's clearing code. SWIFT_BIC is the bank's BIC (8 or 11 characters) in the corridor's country. allowedValues lists the types this route accepts: a country's banks may not all have a national code or BIC, as with small local cooperatives.",
                               "fieldType": "ENUM",
-                              "parentKey": "bankIdentifier",
                               "required": true,
                               "displayOrder": 1,
                               "allowedValues": [
@@ -2851,10 +3070,10 @@
                               "derived": false
                             },
                             {
-                              "key": "value",
+                              "key": "bankIdentifier.value",
                               "label": "Bank identifier value",
+                              "description": "The code itself, in the format bankIdentifier.type names.",
                               "fieldType": "STRING",
-                              "parentKey": "bankIdentifier",
                               "required": true,
                               "displayOrder": 1,
                               "derived": false
@@ -2877,7 +3096,8 @@
                           "fields": [
                             {
                               "key": "purpose",
-                              "label": "Purpose",
+                              "label": "Payment purpose",
+                              "description": "Why the payment is being sent.",
                               "fieldType": "ENUM",
                               "required": true,
                               "displayOrder": 2,

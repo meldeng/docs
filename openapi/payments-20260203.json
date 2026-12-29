@@ -471,7 +471,13 @@
         "responses": {
           "200": {
             "description": "Payment transaction found",
-            "content": {}
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaymentTransactionListResponse20250304"
+                }
+              }
+            }
           },
           "403": {
             "description": "Unauthenticated or authenticated with insufficient access",
@@ -1856,6 +1862,161 @@
   },
   "components": {
     "schemas": {
+      "CryptoCreateCustomerRequest": {
+        "type": "object",
+        "properties": {
+          "customer": {
+            "$ref": "#/components/schemas/CustomerInput"
+          }
+        },
+        "required": [
+          "customer"
+        ]
+      },
+      "CustomerAddressDetails": {
+        "type": "object",
+        "properties": {
+          "addressDetailsFields": {
+            "type": "object",
+            "writeOnly": true
+          },
+          "city": {
+            "type": "string",
+            "description": "City, district, suburb, town, or village"
+          },
+          "country": {
+            "type": "string",
+            "description": "Two-letter country code (ISO 3166-1 alpha-2)"
+          },
+          "firstName": {
+            "type": "string",
+            "description": "The first name on the address"
+          },
+          "lastName": {
+            "type": "string",
+            "description": "The last name on the address"
+          },
+          "lineOne": {
+            "type": "string",
+            "description": "Address line 1 (e.g., street, PO Box, or company name)"
+          },
+          "lineTwo": {
+            "type": "string",
+            "description": "Address line 2 (e.g., apartment, suite, unit, or building)"
+          },
+          "postalCode": {
+            "type": "string",
+            "description": "ZIP or postal code"
+          },
+          "region": {
+            "type": "string",
+            "description": "State, county, province, or region"
+          }
+        }
+      },
+      "CustomerAddressInput": {
+        "type": "object",
+        "properties": {
+          "addressDetails": {
+            "description": "Address details",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CustomerAddressDetails"
+              }
+            ]
+          },
+          "type": {
+            "type": "string",
+            "description": "Address type such as BILLING, SHIPPING, RESIDENCE, etc.",
+            "enum": [
+              "BILLING",
+              "SHIPPING",
+              "RESIDENCE"
+            ]
+          }
+        }
+      },
+      "CustomerInput": {
+        "type": "object",
+        "properties": {
+          "addresses": {
+            "type": "array",
+            "description": "Your customer's addresses, such as BILLING, SHIPPING, RESIDENCE, etc.",
+            "items": {
+              "$ref": "#/components/schemas/CustomerAddressInput"
+            }
+          },
+          "billingAddress": {
+            "$ref": "#/components/schemas/CustomerAddressInput"
+          },
+          "billingAddressDetails": {
+            "$ref": "#/components/schemas/CustomerAddressDetails"
+          },
+          "email": {
+            "type": "string",
+            "format": "email",
+            "description": "Your customer's email address."
+          },
+          "externalId": {
+            "type": "string",
+            "description": "Your (optional) Id for this customer, for example an id or reference from your database which you may supply during customer creation"
+          },
+          "id": {
+            "type": "string",
+            "description": "Meld's internal Id for the Customer"
+          },
+          "name": {
+            "description": "Your customer's name",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CustomerName"
+              }
+            ]
+          },
+          "nameEmpty": {
+            "type": "boolean"
+          },
+          "nameJSONB": {
+            "$ref": "#/components/schemas/JSONB"
+          },
+          "nameOrEmptyString": {
+            "type": "string"
+          },
+          "nameOrNull": {
+            "type": "string"
+          },
+          "phone": {
+            "type": "string",
+            "description": "Your customer's phone number"
+          },
+          "residenceAddress": {
+            "$ref": "#/components/schemas/CustomerAddressInput"
+          },
+          "residenceAddressDetails": {
+            "$ref": "#/components/schemas/CustomerAddressDetails"
+          },
+          "shippingAddress": {
+            "$ref": "#/components/schemas/CustomerAddressInput"
+          },
+          "shippingAddressDetails": {
+            "$ref": "#/components/schemas/CustomerAddressDetails"
+          }
+        }
+      },
+      "CustomerName": {
+        "type": "object",
+        "properties": {
+          "firstName": {
+            "type": "string",
+            "description": "Your customer's first name"
+          },
+          "lastName": {
+            "type": "string",
+            "description": "Your customer's last name"
+          }
+        }
+      },
+      "JSONB": {},
       "CryptoCreateCustomerResponse": {
         "type": "object",
         "properties": {
@@ -1867,21 +2028,6 @@
             "additionalProperties": {
               "$ref": "#/components/schemas/KycStatus"
             }
-          }
-        }
-      },
-      "CustomerAddressDetails": {},
-      "CustomerInput": {},
-      "CustomerName": {
-        "type": "object",
-        "properties": {
-          "firstName": {
-            "type": "string",
-            "description": "Your customer's first name"
-          },
-          "lastName": {
-            "type": "string",
-            "description": "Your customer's last name"
           }
         }
       },
@@ -1933,6 +2079,15 @@
             "example": "0x000000000000000000000000000000000000dEaD",
             "minLength": 1
           },
+          "destinationWalletCustody": {
+            "type": "string",
+            "description": "Whether destinationWalletAddress is HOSTED (held by a custodian, such as an exchange) or UNHOSTED (self-custody). Required by some service providers. The first value given for a wallet address applies to every instruction that delivers to it.",
+            "enum": [
+              "HOSTED",
+              "UNHOSTED"
+            ],
+            "example": "UNHOSTED"
+          },
           "externalSubaccountCustomerId": {
             "type": "string",
             "description": "Optional external identifier for the sub-account customer this transaction belongs to. Used for tracking when multiple businesses operate under one Meld account. A sub-account customer must be created first before it can be referenced."
@@ -1948,7 +2103,8 @@
             "description": "Service provider used for creating the virtual deposit account",
             "enum": [
               "NOAH",
-              "DUENETWORK"
+              "DUENETWORK",
+              "FINMO"
             ],
             "example": "NOAH"
           },
@@ -2034,7 +2190,7 @@
           "receivingBankInformation": {
             "type": "object",
             "additionalProperties": {},
-            "description": "Receiving-bank fields. There is no predefined shape. Call `GET /supported/payment-methods/requirements` without a serviceProvider to get requirements for every provider. Optionally filter by serviceProvider. Nested fields are nested objects (Network Partner `parentKey`). Omitted while instructions are pending (empty `serviceProviderDetails`). Also omitted when Network Partner is unavailable, has no matching rows, or the provider is not LIVE; that is not pending \u2014 `serviceProviderDetails` still holds the stored provider coordinates.",
+            "description": "Receiving-bank fields. There is no predefined shape. Call `GET /supported/payment-methods/requirements` without a serviceProvider to get requirements for every provider. Optionally filter by serviceProvider. A field published with a dotted key (`beneficiaryAddress.city`) is a nested object. Omitted while instructions are pending (empty `serviceProviderDetails`). Also omitted when Network Partner is unavailable, has no matching rows, or the provider is not LIVE; that is not pending \u2014 `serviceProviderDetails` still holds the stored provider coordinates.",
             "example": {
               "accountNumber": "1234567890",
               "routingNumber": "021000021"
@@ -2045,7 +2201,8 @@
             "description": "Service provider",
             "enum": [
               "NOAH",
-              "DUENETWORK"
+              "DUENETWORK",
+              "FINMO"
             ],
             "example": "NOAH"
           },
@@ -2418,7 +2575,57 @@
           }
         }
       },
-      "CustomerOutput": {},
+      "CustomerOutput": {
+        "type": "object",
+        "properties": {
+          "accountId": {
+            "type": "string",
+            "description": "Your Account Id"
+          },
+          "addresses": {
+            "type": "array",
+            "description": "Your Customer's addresses, such as billing, shipping, etc.",
+            "items": {
+              "$ref": "#/components/schemas/CustomerAddressOutput"
+            }
+          },
+          "email": {
+            "type": "string",
+            "description": "Your Customer's email address"
+          },
+          "externalId": {
+            "type": "string",
+            "description": "Your optionally supplied Id for your Customer, e.g. a Customer Id in your system"
+          },
+          "id": {
+            "type": "string",
+            "description": "Meld's internal Id for the Customer"
+          },
+          "name": {
+            "description": "Your Customer's name",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CustomerName"
+              }
+            ]
+          },
+          "phone": {
+            "type": "string",
+            "description": "Your Customer's phone number"
+          },
+          "serviceProviders": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "A map of Service Providers and service provider IDs for this Customer"
+          },
+          "status": {
+            "type": "string",
+            "description": "ACTIVE or INACTIVE, may not be set"
+          }
+        }
+      },
       "MultiFactorAuthorizationStatusOutput": {
         "type": "object",
         "properties": {
@@ -2729,11 +2936,13 @@
               "DUENETWORK",
               "ELDORADO",
               "FINICITY",
+              "FINMO",
               "FLASHNET",
               "FONBNK",
               "GUARDARIAN",
               "KOYWE",
               "KRYPTONIM",
+              "LIGHTSPARK",
               "MERCURYO",
               "MONEYGRAM",
               "MX",
@@ -2836,11 +3045,13 @@
                 "DUENETWORK",
                 "ELDORADO",
                 "FINICITY",
+                "FINMO",
                 "FLASHNET",
                 "FONBNK",
                 "GUARDARIAN",
                 "KOYWE",
                 "KRYPTONIM",
+                "LIGHTSPARK",
                 "MERCURYO",
                 "MONEYGRAM",
                 "MX",
@@ -3032,11 +3243,13 @@
               "DUENETWORK",
               "ELDORADO",
               "FINICITY",
+              "FINMO",
               "FLASHNET",
               "FONBNK",
               "GUARDARIAN",
               "KOYWE",
               "KRYPTONIM",
+              "LIGHTSPARK",
               "MERCURYO",
               "MONEYGRAM",
               "MX",
@@ -3140,11 +3353,13 @@
               "DUENETWORK",
               "ELDORADO",
               "FINICITY",
+              "FINMO",
               "FLASHNET",
               "FONBNK",
               "GUARDARIAN",
               "KOYWE",
               "KRYPTONIM",
+              "LIGHTSPARK",
               "MERCURYO",
               "MONEYGRAM",
               "MX",
@@ -3224,11 +3439,13 @@
               "DUENETWORK",
               "ELDORADO",
               "FINICITY",
+              "FINMO",
               "FLASHNET",
               "FONBNK",
               "GUARDARIAN",
               "KOYWE",
               "KRYPTONIM",
+              "LIGHTSPARK",
               "MERCURYO",
               "MONEYGRAM",
               "MX",
@@ -3898,6 +4115,10 @@
               }
             ]
           },
+          "preview": {
+            "type": "boolean",
+            "description": "Mints a widget URL in preview mode."
+          },
           "publicKey": {
             "type": "string",
             "description": "The account's public (publishable) key. Returned to the widget when it resolves the URL, so it can authorize its own calls. Must belong to the same account as the secret key authenticating this call.",
@@ -3955,8 +4176,8 @@
           },
           "walletAddress": {
             "type": "string",
-            "description": "Destination wallet address. 10 to 100 characters, no whitespace.",
-            "maxLength": 100,
+            "description": "Destination wallet address. 10 to 128 characters, no whitespace.",
+            "maxLength": 128,
             "minLength": 10,
             "pattern": "\\S*"
           },
@@ -3975,6 +4196,22 @@
             "example": "https://meldcrypto.com?wt=3Qm9"
           }
         }
+      },
+      "ReportSessionTransactionRequest": {
+        "type": "object",
+        "description": "A transaction the session's provider widget reported to the page hosting it",
+        "properties": {
+          "serviceTransactionId": {
+            "type": "string",
+            "description": "The provider's id for the transaction, as its widget reported it",
+            "maxLength": 64,
+            "minLength": 0,
+            "pattern": "[A-Za-z0-9-]+"
+          }
+        },
+        "required": [
+          "serviceTransactionId"
+        ]
       },
       "MercuryoMerchantSessionRequest": {
         "type": "object",
@@ -4916,7 +5153,7 @@
               },
               "merchantIdentifier": {
                 "type": "string",
-                "description": "Wallet merchant identity the native sheet is configured with (the Apple Pay merchant id for APPLE_PAY). Resolved server-side per account from the provider's own wallet configuration. Web validates server-side and does not consume this client-side. Populated for NATIVE_TOKEN (Mercuryo) and VENDOR_SDK (Banxa), where the Meld SDK needs it to configure the sheet; null for PROVIDER_HOSTED (Coinbase). The VENDOR_SDK identifier is provider-scoped and NOT interchangeable with the NATIVE_TOKEN one: an Apple merchant id is bound to a single payment processing certificate, so crossing them yields tokens the processor cannot decrypt."
+                "description": "Wallet merchant identity the native sheet is configured with (the Apple Pay merchant id for APPLE_PAY). Resolved server-side per account from the provider's own wallet configuration. Web validates server-side and does not consume this client-side. Populated for NATIVE_TOKEN (Mercuryo) and VENDOR_SDK (Banxa) APPLE_PAY, where the Meld SDK needs it to configure the sheet; null for VENDOR_SDK GOOGLE_PAY, whose merchant comes from sdkSessionToken, and for PROVIDER_HOSTED (Coinbase). The VENDOR_SDK identifier is provider-scoped and NOT interchangeable with the NATIVE_TOKEN one: an Apple merchant id is bound to a single payment processing certificate, so crossing them yields tokens the processor cannot decrypt."
               },
               "sdkSessionToken": {
                 "type": "string",
@@ -4930,11 +5167,15 @@
                   "VENDOR_SDK",
                   "PROVIDER_HOSTED"
                 ]
+              },
+              "chargeAmount": {
+                "type": "string",
+                "description": "Exact fiat amount, in the order's sourceCurrencyCode, that the native wallet sheet must charge, as the provider quoted it (Mercuryo US). Use it as-is, without rounding. Null means charge sourceAmount."
               }
             }
           }
         ],
-        "description": "Wallet response \u2014 the SESSION shape of a wallet method (APPLE_PAY, GOOGLE_PAY). THREE shapes. Dispatch on paymentMethodType plus the envelope's headlessPresentation (surface, protocol, version); `presentation` says which fields are populated. Never dispatch on the service provider, so a provider routed onto an existing shape needs no client change. The populated fields are disjoint per shape. NATIVE_TOKEN populates sessionToken + merchantTransactionId + merchantIdentifier: the caller renders the wallet sheet on its own surface, then continues through the order's paymentActions \u2014 POST to paymentActions.endpoint with the bearer that paymentActions.bearerTokenPointer names, using SUBMIT_WALLET_PAYMENT for the encrypted token, READ_SUBMISSION for the outcome, and VALIDATE_MERCHANT first when the descriptor lists it. The legacy /crypto/session/* Apple Pay endpoints remain for existing integrations. PROVIDER_HOSTED populates paymentLinkUrl \u2014 a provider-hosted URL that opens the wallet sheet directly when launched, with no intermediate screen. VENDOR_SDK populates sdkSessionToken + merchantIdentifier \u2014 the sheet belongs to the provider's own processor and is presented by the Meld SDK from that token; sessionToken is null and must not be substituted, since sdkSessionToken cannot authenticate paymentActions or the session endpoints."
+        "description": "Wallet response \u2014 the SESSION shape of a wallet method (APPLE_PAY, GOOGLE_PAY). THREE shapes. Dispatch on paymentMethodType plus the envelope's headlessPresentation (surface, protocol, version); `presentation` says which fields are populated. Never dispatch on the service provider, so a provider routed onto an existing shape needs no client change. The populated fields are disjoint per shape. NATIVE_TOKEN populates sessionToken + merchantTransactionId + merchantIdentifier: the caller renders the wallet sheet on its own surface, then continues through the order's paymentActions \u2014 POST to paymentActions.endpoint with the bearer that paymentActions.bearerTokenPointer names, using SUBMIT_WALLET_PAYMENT for the encrypted token, READ_SUBMISSION for the outcome, and VALIDATE_MERCHANT first when the descriptor lists it. The legacy /crypto/session/* Apple Pay endpoints remain for existing integrations. PROVIDER_HOSTED populates paymentLinkUrl \u2014 a provider-hosted URL that opens the wallet sheet directly when launched, with no intermediate screen. VENDOR_SDK populates sdkSessionToken, plus merchantIdentifier for APPLE_PAY only (null for GOOGLE_PAY) \u2014 the sheet belongs to the provider's own processor and is presented by the Meld SDK from that token; sessionToken is null and must not be substituted, since sdkSessionToken cannot authenticate paymentActions or the session endpoints."
       },
       "YellowcardData": {
         "allOf": [
@@ -5000,6 +5241,11 @@
             "description": "Wallet address to receive the cryptocurrency",
             "minLength": 1
           },
+          "disclosureAcknowledgedAt": {
+            "type": "string",
+            "description": "When the customer acknowledged the disclosure the provider requires on every order (ISO-8601 instant). Required, and at most 15 minutes old, when an agreement that applies to the order is declared with perOrderAcknowledgment (see GET /crypto/onramp/{serviceProvider}/requirements); otherwise DISCLOSURE_ACKNOWLEDGMENT_REQUIRED. Stored on the order.",
+            "example": "2026-11-20T12:00:00Z"
+          },
           "externalCustomerId": {
             "type": "string",
             "description": "Caller's external customer id (one of customerId / externalCustomerId is required)"
@@ -5011,6 +5257,11 @@
           "externalSubaccountCustomerId": {
             "type": "string",
             "description": "Optional external identifier for the sub-account customer this transaction belongs to. Used for tracking when multiple businesses operate under one Meld account. A sub-account customer must be created first before it can be referenced."
+          },
+          "mobileMoneyProvider": {
+            "type": "string",
+            "description": "Mobile money operator the customer pays from, by the provider's name for it. YELLOWCARD MOBILE_MONEY only: required when Yellow Card takes deposits from several operators in the country, optional when it has one. Missing or not served, the order is refused with INVALID_PAYMENT_METHOD, whose message lists the operators.",
+            "example": "VODACOM"
           },
           "paymentMethodType": {
             "type": "string",
@@ -5124,10 +5375,19 @@
         "type": "object",
         "description": "Payout method for offramp",
         "properties": {
+          "accountHolderType": {
+            "type": "string",
+            "description": "Whether the bank account holder is a person (`INDIVIDUAL`) or a business (`BUSINESS`), read case-insensitively. It picks the requirements slice with the same `accountHolderType`, says what `owner` holds, and is passed to providers that pay individuals and businesses differently. With `INDIVIDUAL`, a `companyName` in `details` is ignored. A business account usually takes the business tax ID as `documentType` `TAX_ID`; the slice's `allowedValues` say which document types the route accepts. When omitted, the customer's type: `INDIVIDUAL` for a customer Meld creates from `externalCustomerId`. A payout method with no field set for the type returns `INVALID_PAYMENT_METHOD`.",
+            "enum": [
+              "INDIVIDUAL",
+              "BUSINESS"
+            ],
+            "example": "INDIVIDUAL"
+          },
           "details": {
             "type": "object",
             "additionalProperties": {},
-            "description": "Payout fields. There is no predefined shape. Call `GET /supported/payment-methods/requirements` without a serviceProvider to get requirements for every provider. Optionally filter by serviceProvider. Send each published `key` that is not `derived`; Meld fills the derived ones. Name the bank with `bankIdentifier`, using a value from `GET /banks`: `{\"type\":\"BANK_DIRECTORY_CODE\",\"value\":\"BANCOLOMBIA\"}` (the Meld `code`), `{\"type\":\"NATIONAL_BANK_CODE\",\"value\":\"007\"}` (the `nationalCode`, such as Colombia's ACH code; leading zeros ignored) or `{\"type\":\"SWIFT_BIC\",\"value\":\"COLOCOBM\"}` (the `swiftBic`, 8 or 11 characters). Never send `bankCode`: it is the provider's code, which Meld fills from the identifier, and sending it returns `BENEFICIARY_DETAILS_INVALID`. An identifier that names no bank the provider maps returns `BANK_NOT_RESOLVED`. Nested fields are nested objects (Network Partner `parentKey`), not dotted keys. Required keys are validated before any provider call.",
+            "description": "Payout fields. There is no predefined shape. Call `GET /supported/payment-methods/requirements` without a serviceProvider to get requirements for every provider. Optionally filter by serviceProvider. Send each published `key` that is not `derived`; Meld fills the derived ones. Name the bank with `bankIdentifier`, using a value from `GET /banks`: `{\"type\":\"BANK_DIRECTORY_CODE\",\"value\":\"BANCOLOMBIA\"}` (the Meld `code`), `{\"type\":\"NATIONAL_BANK_CODE\",\"value\":\"007\"}` (the `nationalCode`, such as Colombia's ACH code; leading zeros ignored) or `{\"type\":\"SWIFT_BIC\",\"value\":\"COLOCOBM\"}` (the `swiftBic`, 8 or 11 characters). Never send `bankCode`: it is the provider's code, which Meld fills from the identifier, and sending it returns `BENEFICIARY_DETAILS_INVALID`. An identifier that names no bank the provider maps returns `BANK_NOT_RESOLVED`. A nested field is published with a dotted key (`beneficiaryAddress.city`) and sent as a nested object. Sent under the dotted key itself it returns `BENEFICIARY_DETAILS_INVALID`. Required keys are validated before any provider call.",
             "example": {
               "bankIdentifier": {
                 "type": "BANK_DIRECTORY_CODE",
@@ -5143,7 +5403,7 @@
           },
           "owner": {
             "type": "string",
-            "description": "The bank account holder's full name, for an individual beneficiary. When sent, it is the payout's beneficiary name. The last whitespace-separated token is the last name and the rest is the first name, so two surnames stay in the first name. When omitted, Meld uses the customer's name, which assumes the customer is paying out to their own account; send it whenever the account holder may differ. A route that needs a name and finds none returns `BENEFICIARY_DETAILS_INVALID`.",
+            "description": "The bank account holder's name. When sent, it is the payout's beneficiary name. For an `INDIVIDUAL` holder it is the person's full name: the last whitespace-separated token is the last name and the rest is the first name, so two surnames stay in the first name. With `accountHolderType` `BUSINESS` it is the business's registered name, sent as is (the requirements' `companyName`). Without `accountHolderType`, it is always a person's name, as before, and a business's name goes in `details.companyName`. When omitted, Meld uses the customer's name, which assumes the customer is paying out to their own account; send it whenever the account holder may differ. A route that needs a name and finds none returns `BENEFICIARY_DETAILS_INVALID`.",
             "example": "Juan Perez"
           },
           "type": {
@@ -5182,6 +5442,11 @@
             "description": "Destination fiat currency code",
             "example": "USD",
             "minLength": 1
+          },
+          "disclosureAcknowledgedAt": {
+            "type": "string",
+            "description": "When the customer acknowledged the disclosure the provider requires on every order (ISO-8601 instant). Required, and at most 15 minutes old, when an agreement that applies to the order is declared with perOrderAcknowledgment (see GET /crypto/offramp/{serviceProvider}/requirements); otherwise DISCLOSURE_ACKNOWLEDGMENT_REQUIRED. Stored on the order.",
+            "example": "2026-11-20T12:00:00Z"
           },
           "externalCustomerId": {
             "type": "string",
@@ -5239,7 +5504,8 @@
               "YELLOWCARD",
               "DLOCAL",
               "TZERO",
-              "COINME"
+              "COINME",
+              "FINMO"
             ],
             "example": "NOAH"
           },
@@ -5263,6 +5529,11 @@
           "subaccountCustomerId": {
             "type": "string",
             "description": "Optional Meld customer id used to track the business sub-account this transaction belongs to when multiple businesses operate under one Meld account."
+          },
+          "subdivision": {
+            "type": "string",
+            "description": "ISO 3166-2 subdivision of the customer's residence (US-CT or CT). Used to pick the provider's state documents only when Meld holds no KYC residence for the customer.",
+            "example": "US-CT"
           }
         },
         "required": [
@@ -5670,95 +5941,7 @@
           }
         }
       },
-      "JsonNode": {
-        "type": "object",
-        "properties": {
-          "array": {
-            "type": "boolean"
-          },
-          "bigDecimal": {
-            "type": "boolean"
-          },
-          "bigInteger": {
-            "type": "boolean"
-          },
-          "binary": {
-            "type": "boolean"
-          },
-          "boolean": {
-            "type": "boolean"
-          },
-          "container": {
-            "type": "boolean"
-          },
-          "double": {
-            "type": "boolean"
-          },
-          "embeddedValue": {
-            "type": "boolean"
-          },
-          "empty": {
-            "type": "boolean"
-          },
-          "float": {
-            "type": "boolean"
-          },
-          "floatingPointNumber": {
-            "type": "boolean"
-          },
-          "int": {
-            "type": "boolean"
-          },
-          "integralNumber": {
-            "type": "boolean"
-          },
-          "long": {
-            "type": "boolean"
-          },
-          "missingNode": {
-            "type": "boolean"
-          },
-          "nodeType": {
-            "type": "string",
-            "enum": [
-              "ARRAY",
-              "BINARY",
-              "BOOLEAN",
-              "MISSING",
-              "NULL",
-              "NUMBER",
-              "OBJECT",
-              "POJO",
-              "STRING"
-            ]
-          },
-          "null": {
-            "type": "boolean"
-          },
-          "number": {
-            "type": "boolean"
-          },
-          "object": {
-            "type": "boolean"
-          },
-          "pojo": {
-            "type": "boolean"
-          },
-          "short": {
-            "type": "boolean"
-          },
-          "string": {
-            "type": "boolean"
-          },
-          "textual": {
-            "type": "boolean",
-            "deprecated": true
-          },
-          "valueNode": {
-            "type": "boolean"
-          }
-        }
-      },
+      "JsonNode": {},
       "Limit": {
         "type": "object",
         "properties": {
@@ -5837,6 +6020,8 @@
               "SDK_REAUTHORIZE",
               "SDK_COLLECT_KYC",
               "SDK_VERIFY_IDENTITY",
+              "SDK_COLLECT_IDENTIFIERS",
+              "SDK_ACCEPT_ATTESTATION",
               "SDK_REGISTER_WALLET",
               "SDK_COLLECT_PAYMENT_METHOD",
               "CREATE_PAYMENT_SESSION",
@@ -5955,6 +6140,12 @@
           "address": {
             "$ref": "#/components/schemas/PrefillAddress"
           },
+          "birthCity": {
+            "type": "string"
+          },
+          "birthCountry": {
+            "type": "string"
+          },
           "dateOfBirth": {
             "type": "string"
           },
@@ -5963,6 +6154,12 @@
           },
           "lastName": {
             "type": "string"
+          },
+          "nationalities": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
           },
           "ssn": {
             "type": "string"
@@ -6505,6 +6702,8 @@
               "SDK_REAUTHORIZE",
               "SDK_COLLECT_KYC",
               "SDK_VERIFY_IDENTITY",
+              "SDK_COLLECT_IDENTIFIERS",
+              "SDK_ACCEPT_ATTESTATION",
               "SDK_REGISTER_WALLET",
               "SDK_COLLECT_PAYMENT_METHOD",
               "CREATE_PAYMENT_SESSION",
@@ -7110,11 +7309,13 @@
               "DUENETWORK",
               "ELDORADO",
               "FINICITY",
+              "FINMO",
               "FLASHNET",
               "FONBNK",
               "GUARDARIAN",
               "KOYWE",
               "KRYPTONIM",
+              "LIGHTSPARK",
               "MERCURYO",
               "MONEYGRAM",
               "MX",
@@ -7867,11 +8068,13 @@
               "DUENETWORK",
               "ELDORADO",
               "FINICITY",
+              "FINMO",
               "FLASHNET",
               "FONBNK",
               "GUARDARIAN",
               "KOYWE",
               "KRYPTONIM",
+              "LIGHTSPARK",
               "MERCURYO",
               "MONEYGRAM",
               "MX",
@@ -7921,6 +8124,145 @@
             "type": "string",
             "format": "date-time",
             "description": "When status last changed (ISO-8601, UTC). Of two reads of the same order, the one with the later statusUpdatedAt has the current status; a change of reason within the same status leaves it unchanged. It orders the status only: the reason, paymentTransactionId and the refund fields can change without it, so read the order again for the latest of those. Null only on an order whose status has not changed since before this field existed; any time is later than null."
+          }
+        }
+      },
+      "Fee": {
+        "type": "object",
+        "properties": {
+          "amount": {
+            "type": "string"
+          },
+          "currency": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string"
+          }
+        }
+      },
+      "OrderReceipt": {
+        "type": "object",
+        "description": "Receipt data for the order; a field Meld does not hold is null",
+        "properties": {
+          "assetPrice": {
+            "type": "string",
+            "description": "USD per unit of the digital asset the order executed at"
+          },
+          "chain": {
+            "type": "string",
+            "description": "The digital asset's chain"
+          },
+          "completedAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "When the order completed; null until then"
+          },
+          "cryptoAmount": {
+            "type": "string",
+            "description": "The digital asset amount"
+          },
+          "cryptoCurrency": {
+            "type": "string",
+            "description": "The digital asset"
+          },
+          "customerCountry": {
+            "type": "string",
+            "description": "ISO 3166-1 alpha-2 country of the order"
+          },
+          "customerName": {
+            "type": "string",
+            "description": "The customer's name"
+          },
+          "customerSubdivision": {
+            "type": "string",
+            "description": "ISO 3166-2 subdivision suffix (CT)"
+          },
+          "direction": {
+            "type": "string",
+            "description": "BUY or SELL"
+          },
+          "estimatedAvailableAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "When the funds are expected to be available; null when unknown"
+          },
+          "fees": {
+            "type": "array",
+            "description": "Itemized fees",
+            "items": {
+              "$ref": "#/components/schemas/Fee"
+            }
+          },
+          "fiatAmount": {
+            "type": "string",
+            "description": "The fiat amount"
+          },
+          "fiatCurrency": {
+            "type": "string",
+            "description": "The fiat currency"
+          },
+          "paymentMethod": {
+            "description": "How the customer paid or was paid",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PaymentMethod"
+              }
+            ]
+          },
+          "providerTransactionId": {
+            "type": "string",
+            "description": "The provider's id for the transaction"
+          },
+          "status": {
+            "type": "string",
+            "description": "COMPLETED, PENDING or FAILED"
+          },
+          "totalAmount": {
+            "type": "string",
+            "description": "The total the customer paid (buy) or received (sell)"
+          },
+          "transactionHash": {
+            "type": "string",
+            "description": "The on-chain hash for the order's leg; null when there is none yet"
+          },
+          "transactionId": {
+            "type": "string",
+            "description": "Meld's order id"
+          },
+          "walletAddress": {
+            "type": "string",
+            "description": "The customer's wallet: the destination of a buy, the source of a sell"
+          },
+          "walletRole": {
+            "type": "string",
+            "description": "DESTINATION or SOURCE"
+          }
+        }
+      },
+      "PaymentMethod": {
+        "type": "object",
+        "properties": {
+          "accountType": {
+            "type": "string"
+          },
+          "bankName": {
+            "type": "string"
+          },
+          "brand": {
+            "type": "string"
+          },
+          "cardType": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string"
+          },
+          "last4": {
+            "type": "string"
           }
         }
       },
@@ -8023,11 +8365,19 @@
       "LegalAgreement": {
         "type": "object",
         "properties": {
+          "appliesTo": {
+            "type": "string",
+            "description": "ONRAMP or OFFRAMP when the document applies to one direction only; absent for both"
+          },
           "code": {
             "type": "string"
           },
           "issuer": {
             "type": "string"
+          },
+          "perOrderAcknowledgment": {
+            "type": "boolean",
+            "description": "true when the customer must also acknowledge the document on every order, sent as disclosureAcknowledgedAt on create; absent otherwise"
           },
           "region": {
             "type": "string"
@@ -8037,6 +8387,10 @@
           },
           "url": {
             "type": "string"
+          },
+          "version": {
+            "type": "string",
+            "description": "The document's version; a new version must be accepted again. Absent when unversioned"
           }
         }
       },
@@ -8146,6 +8500,218 @@
           }
         }
       },
+      "PaymentTransactionListResponse20230401": {
+        "type": "object",
+        "properties": {
+          "count": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Number of payment transactions returned."
+          },
+          "remaining": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Number of payment transactions before/after this page, depending the direction this page was selected."
+          },
+          "totalCount": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Total number of payment transactions."
+          },
+          "transactions": {
+            "type": "array",
+            "description": "List of transactions",
+            "items": {
+              "$ref": "#/components/schemas/SearchedPaymentTransactionOutput20230401"
+            }
+          }
+        }
+      },
+      "SearchedPaymentTransactionOutput20230401": {
+        "type": "object",
+        "properties": {
+          "accountId": {
+            "type": "string",
+            "description": "Your account Id"
+          },
+          "apiAccessProfileId": {
+            "type": "string",
+            "description": "The id of the API access profile used to create this transaction. May be null if the transaction was not created via an endpoint that uses an API key for authentication. For example, when imported as a result of a webhook from a service provider."
+          },
+          "countryCode": {
+            "type": "string",
+            "description": "The ISO 3166 2-digit country code."
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "An ISO 8601 DateTime at which the object was created."
+          },
+          "cryptoDetails": {
+            "description": "Details of the crypto currency purchase, sale, or transfer",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CryptoDetails"
+              }
+            ]
+          },
+          "customer": {
+            "description": "Your customer's details",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CustomerOutput"
+              }
+            ]
+          },
+          "description": {
+            "type": "string",
+            "description": "An arbitrary string which you can attach to this transaction. It is displayed when in the web interface alongside the charge."
+          },
+          "destinationAmount": {
+            "type": "number",
+            "description": "The destination amount of the transaction, e.g. the amount of crypto currency purchased"
+          },
+          "destinationCurrencyCode": {
+            "type": "string",
+            "description": "Three-letter ISO currency code. Must be a supported currency"
+          },
+          "externalCustomerId": {
+            "type": "string",
+            "description": "Your unique identifier for your customer. If maintaining your own customer management system this can also be used for tracking customer activity."
+          },
+          "externalReferenceId": {
+            "type": "string",
+            "description": "Your optional reference id provided during transaction creation"
+          },
+          "externalSessionId": {
+            "type": "string",
+            "description": "The external Id of the session."
+          },
+          "externalSubaccountCustomerId": {
+            "type": "string",
+            "description": "Optional external identifier for the sub-account customer this transaction belongs to. Used for tracking when multiple businesses operate under one Meld account. A sub-account customer must be created first before it can be referenced."
+          },
+          "fiatAmountInUsd": {
+            "type": "number",
+            "description": "The fiat amount of the transaction in usd"
+          },
+          "id": {
+            "type": "string",
+            "description": "Unique identifier for this transaction"
+          },
+          "isImported": {
+            "type": "boolean",
+            "description": "Return ***True*** if this transaction was initiated outside Meld"
+          },
+          "isPassthrough": {
+            "type": "boolean",
+            "description": "Return ***True*** if the passthrough credentials were used"
+          },
+          "key": {
+            "type": "string",
+            "description": "Pagination key, may be used with the \"after\" parameter in search requests.  Only set and relevant for paginated calls"
+          },
+          "multiFactorAuthorizationStatus": {
+            "type": "array",
+            "description": "The transaction required multi-factor authentication methods, and their current status. When required, must be approved for the purchase tobe completed successfully.",
+            "items": {
+              "$ref": "#/components/schemas/MultiFactorAuthorizationStatusOutput"
+            },
+            "uniqueItems": true
+          },
+          "orderId": {
+            "type": "string",
+            "description": "Unique identifier for the order associated with this transaction, when applicable"
+          },
+          "parentPaymentTransactionId": {
+            "type": "string",
+            "description": "The Id of the associated object for this line item"
+          },
+          "passthroughReference": {
+            "type": "string",
+            "description": "The unique reference you use to identify the partner on whose behalf you created this transaction.  This might be a String or UUID in your system to identify a merchant or partner.  This is needed so that you can associate passthrough transactions to your partners who may not be registered with Meld"
+          },
+          "paymentDetails": {
+            "description": "payment details",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PaymentDetails"
+              }
+            ]
+          },
+          "paymentMethodType": {
+            "type": "string",
+            "description": "Payment Method type used for this transaction."
+          },
+          "serviceProvider": {
+            "type": "string",
+            "description": "The service provider used for this transaction"
+          },
+          "serviceProviderCreatedAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "The ISO 8601 DateTime when the transaction was created on the service provider's side"
+          },
+          "serviceProviderDetails": {
+            "type": "object",
+            "additionalProperties": {},
+            "description": "The service provider's details"
+          },
+          "serviceProviderTransactionUrl": {
+            "type": "string",
+            "description": "A link to the resource on the Service Provider, may not be present"
+          },
+          "serviceTransactionId": {
+            "type": "string",
+            "description": "The service provider's unique identifier for this transaction"
+          },
+          "sessionClientTags": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "A map of client tags"
+          },
+          "sessionId": {
+            "type": "string",
+            "description": "The Id of the session."
+          },
+          "sourceAmount": {
+            "type": "number",
+            "description": "The amount of the transaction"
+          },
+          "sourceCurrencyCode": {
+            "type": "string",
+            "description": "Three-letter ISO currency code. Must be a supported currency"
+          },
+          "status": {
+            "type": "string",
+            "description": "The current status of the transaction"
+          },
+          "subaccountCustomerId": {
+            "type": "string",
+            "description": "Optional Meld customer id used to track the business sub-account this transaction belongs to when multiple businesses operate under one Meld account."
+          },
+          "transactionType": {
+            "type": "string",
+            "description": "The transaction's type"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Time at which the object was last updated. Measured in seconds since the Unix epoch."
+          }
+        },
+        "required": [
+          "createdAt",
+          "id",
+          "serviceProvider",
+          "sessionId",
+          "status",
+          "transactionType",
+          "updatedAt"
+        ]
+      },
       "CryptoBuySessionData": {
         "type": "object",
         "properties": {
@@ -8220,11 +8786,13 @@
               "DUENETWORK",
               "ELDORADO",
               "FINICITY",
+              "FINMO",
               "FLASHNET",
               "FONBNK",
               "GUARDARIAN",
               "KOYWE",
               "KRYPTONIM",
+              "LIGHTSPARK",
               "MERCURYO",
               "MONEYGRAM",
               "MX",
@@ -8355,11 +8923,13 @@
               "DUENETWORK",
               "ELDORADO",
               "FINICITY",
+              "FINMO",
               "FLASHNET",
               "FONBNK",
               "GUARDARIAN",
               "KOYWE",
               "KRYPTONIM",
+              "LIGHTSPARK",
               "MERCURYO",
               "MONEYGRAM",
               "MX",
@@ -8474,11 +9044,13 @@
               "DUENETWORK",
               "ELDORADO",
               "FINICITY",
+              "FINMO",
               "FLASHNET",
               "FONBNK",
               "GUARDARIAN",
               "KOYWE",
               "KRYPTONIM",
+              "LIGHTSPARK",
               "MERCURYO",
               "MONEYGRAM",
               "MX",
@@ -8613,11 +9185,13 @@
               "DUENETWORK",
               "ELDORADO",
               "FINICITY",
+              "FINMO",
               "FLASHNET",
               "FONBNK",
               "GUARDARIAN",
               "KOYWE",
               "KRYPTONIM",
+              "LIGHTSPARK",
               "MERCURYO",
               "MONEYGRAM",
               "MX",
@@ -8759,11 +9333,13 @@
                 "DUENETWORK",
                 "ELDORADO",
                 "FINICITY",
+                "FINMO",
                 "FLASHNET",
                 "FONBNK",
                 "GUARDARIAN",
                 "KOYWE",
                 "KRYPTONIM",
+                "LIGHTSPARK",
                 "MERCURYO",
                 "MONEYGRAM",
                 "MX",
@@ -8893,11 +9469,13 @@
               "DUENETWORK",
               "ELDORADO",
               "FINICITY",
+              "FINMO",
               "FLASHNET",
               "FONBNK",
               "GUARDARIAN",
               "KOYWE",
               "KRYPTONIM",
+              "LIGHTSPARK",
               "MERCURYO",
               "MONEYGRAM",
               "MX",
@@ -9029,6 +9607,218 @@
             "description": "The transaction fee in USD"
           }
         }
+      },
+      "PaymentTransactionListResponse20250304": {
+        "type": "object",
+        "properties": {
+          "count": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Number of payment transactions returned."
+          },
+          "remaining": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Number of payment transactions before/after this page, depending the direction this page was selected."
+          },
+          "totalCount": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Total number of payment transactions."
+          },
+          "transactions": {
+            "type": "array",
+            "description": "List of transactions",
+            "items": {
+              "$ref": "#/components/schemas/SearchedPaymentTransactionOutput20250304"
+            }
+          }
+        }
+      },
+      "SearchedPaymentTransactionOutput20250304": {
+        "type": "object",
+        "properties": {
+          "accountId": {
+            "type": "string",
+            "description": "Your account Id"
+          },
+          "apiAccessProfileId": {
+            "type": "string",
+            "description": "The id of the API access profile used to create this transaction. May be null if the transaction was not created via an endpoint that uses an API key for authentication. For example, when imported as a result of a webhook from a service provider."
+          },
+          "countryCode": {
+            "type": "string",
+            "description": "The ISO 3166 2-digit country code."
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "An ISO 8601 DateTime at which the object was created."
+          },
+          "cryptoDetails": {
+            "description": "Details of the crypto currency purchase, sale, or transfer",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CryptoDetails20250304"
+              }
+            ]
+          },
+          "customer": {
+            "description": "Your customer's details",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CustomerOutput"
+              }
+            ]
+          },
+          "description": {
+            "type": "string",
+            "description": "An arbitrary string which you can attach to this transaction. It is displayed when in the web interface alongside the charge."
+          },
+          "destinationAmount": {
+            "type": "number",
+            "description": "The destination amount of the transaction, e.g. the amount of crypto currency purchased"
+          },
+          "destinationCurrencyCode": {
+            "type": "string",
+            "description": "Three-letter ISO currency code. Must be a supported currency"
+          },
+          "externalCustomerId": {
+            "type": "string",
+            "description": "Your unique identifier for your customer. If maintaining your own customer management system this can also be used for tracking customer activity."
+          },
+          "externalReferenceId": {
+            "type": "string",
+            "description": "Your optional reference id provided during transaction creation"
+          },
+          "externalSessionId": {
+            "type": "string",
+            "description": "The external Id of the session."
+          },
+          "externalSubaccountCustomerId": {
+            "type": "string",
+            "description": "Optional external identifier for the sub-account customer this transaction belongs to. Used for tracking when multiple businesses operate under one Meld account. A sub-account customer must be created first before it can be referenced."
+          },
+          "fiatAmountInUsd": {
+            "type": "number",
+            "description": "The fiat amount of the transaction in usd"
+          },
+          "id": {
+            "type": "string",
+            "description": "Unique identifier for this transaction"
+          },
+          "isImported": {
+            "type": "boolean",
+            "description": "Return ***True*** if this transaction was initiated outside Meld"
+          },
+          "isPassthrough": {
+            "type": "boolean",
+            "description": "Return ***True*** if the passthrough credentials were used"
+          },
+          "key": {
+            "type": "string",
+            "description": "Pagination key, may be used with the \"after\" parameter in search requests.  Only set and relevant for paginated calls"
+          },
+          "multiFactorAuthorizationStatus": {
+            "type": "array",
+            "description": "The transaction required multi-factor authentication methods, and their current status. When required, must be approved for the purchase tobe completed successfully.",
+            "items": {
+              "$ref": "#/components/schemas/MultiFactorAuthorizationStatusOutput"
+            },
+            "uniqueItems": true
+          },
+          "orderId": {
+            "type": "string",
+            "description": "Unique identifier for the order associated with this transaction, when applicable"
+          },
+          "parentPaymentTransactionId": {
+            "type": "string",
+            "description": "The Id of the associated object for this line item"
+          },
+          "passthroughReference": {
+            "type": "string",
+            "description": "The unique reference you use to identify the partner on whose behalf you created this transaction.  This might be a String or UUID in your system to identify a merchant or partner.  This is needed so that you can associate passthrough transactions to your partners who may not be registered with Meld"
+          },
+          "paymentDetails": {
+            "description": "payment details",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PaymentDetails"
+              }
+            ]
+          },
+          "paymentMethodType": {
+            "type": "string",
+            "description": "Payment Method type used for this transaction."
+          },
+          "serviceProvider": {
+            "type": "string",
+            "description": "The service provider used for this transaction"
+          },
+          "serviceProviderCreatedAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "The ISO 8601 DateTime when the transaction was created on the service provider's side"
+          },
+          "serviceProviderDetails": {
+            "type": "object",
+            "additionalProperties": {},
+            "description": "The service provider's details"
+          },
+          "serviceProviderTransactionUrl": {
+            "type": "string",
+            "description": "A link to the resource on the Service Provider, may not be present"
+          },
+          "serviceTransactionId": {
+            "type": "string",
+            "description": "The service provider's unique identifier for this transaction"
+          },
+          "sessionClientTags": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "A map of client tags"
+          },
+          "sessionId": {
+            "type": "string",
+            "description": "The Id of the session."
+          },
+          "sourceAmount": {
+            "type": "number",
+            "description": "The amount of the transaction"
+          },
+          "sourceCurrencyCode": {
+            "type": "string",
+            "description": "Three-letter ISO currency code. Must be a supported currency"
+          },
+          "status": {
+            "type": "string",
+            "description": "The current status of the transaction"
+          },
+          "subaccountCustomerId": {
+            "type": "string",
+            "description": "Optional Meld customer id used to track the business sub-account this transaction belongs to when multiple businesses operate under one Meld account."
+          },
+          "transactionType": {
+            "type": "string",
+            "description": "The transaction's type"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Time at which the object was last updated. Measured in seconds since the Unix epoch."
+          }
+        },
+        "required": [
+          "createdAt",
+          "id",
+          "serviceProvider",
+          "sessionId",
+          "status",
+          "transactionType",
+          "updatedAt"
+        ]
       },
       "PaymentTransactionOutput20250304": {
         "type": "object",
@@ -9295,11 +10085,13 @@
               "DUENETWORK",
               "ELDORADO",
               "FINICITY",
+              "FINMO",
               "FLASHNET",
               "FONBNK",
               "GUARDARIAN",
               "KOYWE",
               "KRYPTONIM",
+              "LIGHTSPARK",
               "MERCURYO",
               "MONEYGRAM",
               "MX",
