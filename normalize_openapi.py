@@ -237,7 +237,9 @@ OFFRAMP_FIAT_PAYOUT_METHOD_DESCRIPTION = (
 )
 
 
-def _offramp_example(country: str, currency: str, owner: str, details: dict) -> dict:
+def _offramp_example(
+    country: str, currency: str, owner: str, details: dict, purpose: str = "FAMILY_SUPPORT", holder_type: str = ""
+) -> dict:
     # dLocal sells PYUSD only; every corridor example also sends the payout purpose it requires.
     return {
         "customerId": "WQ4Cp7mWmkQpjQjxxxxxx",
@@ -248,8 +250,9 @@ def _offramp_example(country: str, currency: str, owner: str, details: dict) -> 
         "sourceCurrencyCode": "PYUSD_SOLANA",
         "fiatPayoutMethod": {
             "type": "PAYOUT_TO_BANK",
+            **({"accountHolderType": holder_type} if holder_type else {}),
             "owner": owner,
-            "details": {**details, "purpose": "FAMILY_SUPPORT"},
+            "details": {**details, "purpose": purpose},
         },
     }
 
@@ -306,6 +309,30 @@ OFFRAMP_CORRIDOR_EXAMPLES = {
     },
 }
 
+# Examples the export adds with a retired payout type or missing details. Corrected only when the
+# export has them, so a spec synced before `accountHolderType` doesn't gain an example that uses it.
+OFFRAMP_EXPORT_EXAMPLE_FIXES = {
+    "colombiaBusinessOfframp": {
+        "summary": "dLocal Colombia, to a business's bank account",
+        "description": "colombiaBusinessOfframp",
+        "value": _offramp_example(
+            "CO",
+            "COP",
+            "Comercializadora Andina SAS",
+            {
+                "bankIdentifier": {"type": "BANK_DIRECTORY_CODE", "value": "BANCOLOMBIA"},
+                "accountNumber": "1234567890",
+                "bankAccountType": "CHECKING",
+                "documentType": "TAX_ID",
+                "documentId": "9001234567",
+                "beneficiaryAddress": {"streetLineOne": "Calle 10 # 5-20"},
+            },
+            purpose="GOODS",
+            holder_type="BUSINESS",
+        ),
+    },
+}
+
 
 def _set(container: dict, key: str, value) -> int:
     if container.get(key) == value:
@@ -352,6 +379,9 @@ def apply_offramp_details_schema(payload: dict, spec_name: str) -> int:
         examples = content.setdefault("examples", {})
         for name, example in OFFRAMP_CORRIDOR_EXAMPLES.items():
             updated += _set(examples, name, example)
+        for name, example in OFFRAMP_EXPORT_EXAMPLE_FIXES.items():
+            if name in examples:
+                updated += _set(examples, name, example)
     return updated
 
 
