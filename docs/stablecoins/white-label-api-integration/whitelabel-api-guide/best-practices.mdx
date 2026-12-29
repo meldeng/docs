@@ -26,6 +26,7 @@ Use this page as a checklist when you build your own UI on the White-Label API. 
 
 - **Keep your API key on your backend.** Proxy every Meld call through your server, never from frontend code.
 - **Send a fresh `externalSessionId` for every session.** A reused value is rejected, and a unique one lets you match every webhook and transaction to the session that started it.
+- **Don't create duplicate sessions.** Call `POST /crypto/session/widget` once when the user confirms. Block repeat calls from a double click, a page re-render or your own backend. With some providers, every session opens its own order, so a repeat call leaves a duplicate order that's never paid. Create another session only when the user needs one, for example after a failed attempt, an IP change, or a different provider or amount. See [Create the widget session](/docs/stablecoins/white-label-api-integration/whitelabel-api-guide#on-ramp-flow-buy).
 - **Request a new quote for each purchase.** Never cache quotes, sessions or transaction state. See the [caching guide](/docs/stablecoins/white-label-api-integration/whitelabel-api-guide#api-response-caching-guide).
 
 ## Show the right deposit address on sells
