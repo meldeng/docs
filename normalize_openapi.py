@@ -398,12 +398,22 @@ CRYPTO_DESCRIPTION_REWRITES = (
     ),
 )
 
+# The export calls the provider mappings Meld's internal shape. Partners can request them, so say what they return.
+NETWORK_PARTNER_DESCRIPTION_REWRITES = (
+    ("the response is Meld's internal mapping shape: each field adds", "each field adds"),
+    (
+        "Return Meld's internal mapping shape: providerPath, providerValues and the derived bankCode.",
+        "Also return each field's `providerPath` and `providerValues`, and the derived `bankCode`.",
+    ),
+    ("Internal mapping shape (serviceProvider", "Provider mappings (serviceProvider"),
+)
+
 
 def rewrite_descriptions(node, rewrites) -> int:
     updated = 0
     if isinstance(node, dict):
         for key, value in node.items():
-            if key == "description" and isinstance(value, str):
+            if key in ("description", "summary") and isinstance(value, str):
                 rewritten = value
                 for old, new in rewrites:
                     rewritten = rewritten.replace(old, new)
@@ -902,6 +912,8 @@ def normalize_spec(spec_path: Path, is_latest: bool = True) -> int:
     if service == "crypto" and version_key and version_key >= OFFRAMP_DETAILS_FIRST_VERSION:
         updated += apply_offramp_details_schema(payload, spec_path.name)
         updated += rewrite_descriptions(payload, CRYPTO_DESCRIPTION_REWRITES)
+    if service == "networkpartner":
+        updated += rewrite_descriptions(payload, NETWORK_PARTNER_DESCRIPTION_REWRITES)
     updated += normalize_descriptions(payload)
     updated += sanitize_component_schemas(payload)
     updated += inject_required_only_request_examples(payload)
