@@ -1,0 +1,164 @@
+---
+title: "Theming the card form"
+sidebarTitle: "Theming"
+description: "Match Banxa's card form to your app with one theme object: five colors, the corner radius, and the font."
+---
+
+Pass a `theme` when you mount an order, and Banxa's card form takes your colors, corner radius and font. It is one object, the same on all four SDKs. With no theme, the form keeps the provider's default look. On the web, the Web SDK release that adds theming also gives the unthemed form Primer's default styling, where earlier releases left it bare.
+
+| Platform | Package | Theming from | Guide |
+| --- | --- | --- | --- |
+| Web | `@meldcrypto/sdk` | Not released yet | [Web SDK](/docs/stablecoins/headless-integration/sdks/web) |
+| iOS | `MeldSDK` | 0.14.0 | [iOS SDK](/docs/stablecoins/headless-integration/sdks/ios) |
+| Android | `io.meld:meldsdk` | 0.12.0 | [Android SDK](/docs/stablecoins/headless-integration/sdks/android) |
+| React Native | `@meldcrypto/react-native-sdk` | Not released yet | [React Native SDK](/docs/stablecoins/headless-integration/sdks/react-native) |
+
+The guides install earlier versions, so raise yours to at least the one in the table. On iOS and Android an earlier version has no `MeldTheme` and your code won't compile. On the web and React Native an earlier version ignores the theme.
+
+---
+
+## Where it applies
+
+The theme styles the **Banxa card form**. On the web it also styles Banxa's Apple Pay button, which the same component draws.
+
+Everything else ignores it: the Apple Pay and Google Pay sheets, a provider's hosted page, and the Mercuryo, Uphold and Stripe card forms. So you can pass the same theme with every order, and your code doesn't branch on the provider.
+
+## The theme object
+
+Every field is optional. Set only what you want to change, and the rest keeps the provider's default.
+
+```json
+{
+  "colors": {
+    "primary": "#E11D48",
+    "background": "#FFFFFF",
+    "text": "#111827",
+    "border": "#D1D5DB",
+    "error": "#B91C1C"
+  },
+  "borderRadius": 12,
+  "fontFamily": "Inter, sans-serif"
+}
+```
+
+| Field | What it styles | Accepted values |
+| --- | --- | --- |
+| `colors.primary` | The pay button, the focused field, the loader | Hex color |
+| `colors.background` | The form and its fields | Hex color |
+| `colors.text` | Labels and typed text | Hex color |
+| `colors.border` | A field's border at rest | Hex color |
+| `colors.error` | An invalid field's border, the error text and its icon | Hex color |
+| `borderRadius` | The corners of fields and buttons | A number from 0 to 64: CSS pixels on the web and Android, points on iOS |
+| `fontFamily` | The form's font | A font-family list of up to 200 characters: letters, digits, spaces, commas, quotes, `-` and `_` |
+
+A hex color is `#RGB`, `#RGBA`, `#RRGGBB` or `#RRGGBBAA`. Other notations, such as `rgb()` or a color name, are skipped: hex is the one notation every platform reads the same way.
+
+## Pass the theme
+
+<Tabs>
+  <Tab title="Web">
+    The theme goes in the third argument of `Meld.mount`, next to your handlers.
+
+    ```js
+    const handle = Meld.mount(order, document.getElementById('widget-container'), {
+      onReady: () => hideSpinner(),
+      // ...your other handlers
+      theme: {
+        colors: { primary: '#E11D48', background: '#FFFFFF', text: '#111827' },
+        borderRadius: 12,
+        fontFamily: 'Inter, system-ui, sans-serif', // a font your page has loaded
+      },
+    });
+    ```
+  </Tab>
+  <Tab title="iOS">
+    Pass a `MeldTheme` as `theme:`.
+
+    ```swift
+    let theme = MeldTheme(
+        colors: .init(primary: "#E11D48", background: "#FFFFFF", text: "#111827"),
+        borderRadius: 12
+    )
+
+    let handle = try Meld.mount(order, into: containerView, theme: theme, handlers: handlers)
+    ```
+
+    `MeldTheme(json:)` builds the theme from the JSON object above, for a theme you keep in a shared config.
+  </Tab>
+  <Tab title="Android">
+    Pass a `MeldTheme` after the handlers.
+
+    ```kotlin
+    val theme = MeldTheme(
+        colors = MeldTheme.Colors(primary = "#E11D48", background = "#FFFFFF", text = "#111827"),
+        borderRadius = 12.0,
+        fontFamily = "Inter, sans-serif",
+    )
+
+    val handle = Meld.mount(order, containerView, handlers, theme)
+    ```
+
+    `MeldTheme.fromMap(map)` builds the theme from the JSON object above.
+  </Tab>
+  <Tab title="React Native">
+    Pass the theme as the `theme` prop of `MeldWidget`.
+
+    ```tsx
+    <MeldWidget
+      order={order}
+      theme={{
+        colors: { primary: '#E11D48', background: '#FFFFFF', text: '#111827' },
+        borderRadius: 12,
+      }}
+      onReady={() => hideSpinner()}
+      // ...your other handlers
+    />
+    ```
+  </Tab>
+</Tabs>
+
+## What each platform applies
+
+The web and Android forms take every value. iOS draws Primer's native form, which takes most colors and rounds only the pay button.
+
+| Platform | How the form is drawn | Colors | Corner radius | Font |
+| --- | --- | --- | --- | --- |
+| Web | Banxa's component, in the element you pass | Yes | Yes | Yes, a font your page has loaded |
+| Android | The same component, in a `WebView` | Yes | Yes | Yes, a font the `WebView` can resolve. A font bundled in your app is not loaded |
+| iOS | Primer's native card form, in its own modal | Yes, except `border` | On the pay button only | No. The form keeps the system font |
+| React Native | The iOS or the Android form above | As on that platform | As on that platform | On Android only |
+
+On iOS, these follow from the native form:
+
+- **`colors.border` has no visible effect.** The native form underlines its fields in the `primary` color instead of drawing a border, so the corner radius shows on the pay button only.
+- **A color you set is fixed.** It no longer follows the device's light or dark appearance, so set `background` and `text` together.
+- **The pay button's label keeps Primer's own color**: white in light appearance, dark in dark appearance. Check your `primary` against both.
+
+## Invalid values
+
+A theme never fails a mount. The SDK checks each value on its own and skips one it can't use: that value keeps the provider's default, and the rest of the theme still applies. `mount` doesn't throw, and `onError` doesn't fire.
+
+The SDK reports each skipped value once, by name:
+
+| Platform | Where a skipped value is reported |
+| --- | --- |
+| Web | `console.warn`, prefixed `[meld-sdk]` |
+| iOS | The unified log: subsystem `io.meld.sdk`, category `Theme` |
+| Android | Logcat: tag `MeldSDK`, at warning level |
+
+One case is skipped without a log line: a value of the wrong type in a theme built from untyped data, such as `borderRadius: '12px'` in React Native, or in a dictionary or map you turn into a `MeldTheme` on iOS or Android. The Web SDK warns about it like any other value.
+
+## When the theme is read
+
+The SDK reads the theme once, when the order mounts. Changing the object afterward, or the React Native prop, doesn't restyle or restart a form that is already on screen. The new values apply to the next order you mount.
+
+That is deliberate: a theme that changes mid-payment, such as a switch to dark mode, must not clear a card number the customer is halfway through typing.
+
+## If the form doesn't change
+
+- **The order isn't a Banxa card order.** Other providers' forms and the wallet sheets ignore the theme.
+- **A color isn't hex.** `red`, `rgb(225, 29, 72)` and `#12345` are all skipped. Look for the line the SDK logs, as in [Invalid values](#invalid-values).
+- **A value has the wrong type.** In React Native, `borderRadius: '12px'` is ignored without a log line. Pass a number.
+- **It's `colors.border` or the field corners on iOS.** The native form doesn't draw them. See [What each platform applies](#what-each-platform-applies).
+- **The font isn't available.** On the web, your page has to load it. On Android, the `WebView` has to resolve it. On iOS, the font is never applied.
+- **The SDK was released before theming.** The table at the top of this page gives the first version with theming on each platform. An older Web SDK ignores the `theme` key. In React Native, a JavaScript-only update running on an app binary built before theming still mounts the form and ignores the prop.

@@ -144,6 +144,8 @@ The Activity mount needs 0.8.0 or later. It throws `MeldMountException.MissingHo
 
 Keep the handle until a terminal callback. `handle.unmount()` tears the surface down and delivers no callback. After `onPaymentSubmitted` you can unmount straight away: the SDK keeps a provider-hosted page alive for up to 60 seconds, so the provider can finish confirming the payment.
 
+To match Banxa's card form to your app, pass a `theme` to the same call: see [Theming](/docs/stablecoins/headless-integration/sdks/theming).
+
 ---
 
 ## Events
