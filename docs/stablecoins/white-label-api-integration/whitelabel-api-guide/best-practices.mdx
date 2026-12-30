@@ -17,6 +17,7 @@ Use this page as a checklist when you build your own UI on the White-Label API. 
 - **Don't rank by price alone.** What matters most is that the user can complete the purchase.
 - **Don't hide a high-scoring quote** because its fee is higher. Familiarity usually outweighs a small price difference.
 - **Show every available payment method** for the user's country and currency, not a fixed subset. Take them from the [supported routes](/docs/stablecoins/white-label-api-integration/whitelabel-api-guide#supported-routes).
+- **Send the method the user picked as `paymentMethodType`, on both the quote and the session.** Without it, the provider's page can open on a different method: a user who chose a bank transfer may see Apple Pay. See [Supported payment methods](/docs/stablecoins/white-label-api-integration/whitelabel-api-guide#supported-payment-methods).
 
 ## Send the user's IP
 
